@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.7.32">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<title>camtrapr – Introduction to R</title>
+<title>Module 9: Working with Camera-Trap Data using camtrapR – Introduction to R</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -19,6 +19,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script><script src="../site_libs/quarto-nav/headroom.min.js"></script><script src="../site_libs/clipboard/clipboard.min.js"></script><script src="../site_libs/quarto-search/autocomplete.umd.js"></script><script src="../site_libs/quarto-search/fuse.min.js"></script><script src="../site_libs/quarto-search/quarto-search.js"></script><meta name="quarto:offset" content="../">
@@ -161,11 +196,1815 @@ ul.task-list li input[type="checkbox"] {
     </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
-    </div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+   
+  <ul>
+<li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#what-is-camtrapr" id="toc-what-is-camtrapr" class="nav-link" data-scroll-target="#what-is-camtrapr">What is camtrapR?</a></li>
+  <li><a href="#lets-get-started" id="toc-lets-get-started" class="nav-link" data-scroll-target="#lets-get-started">Let’s get started</a></li>
+  <li>
+<a href="#two-different-tables" id="toc-two-different-tables" class="nav-link" data-scroll-target="#two-different-tables">Two different tables</a>
+  <ul class="collapse">
+<li><a href="#record-table" id="toc-record-table" class="nav-link" data-scroll-target="#record-table">Record table</a></li>
+  <li><a href="#camera-trap-table" id="toc-camera-trap-table" class="nav-link" data-scroll-target="#camera-trap-table">Camera-trap table</a></li>
+  </ul>
+</li>
+  <li><a href="#inspect-the-species-names" id="toc-inspect-the-species-names" class="nav-link" data-scroll-target="#inspect-the-species-names">Inspect the species names</a></li>
+  <li><a href="#inspect-other-categorical-variables" id="toc-inspect-other-categorical-variables" class="nav-link" data-scroll-target="#inspect-other-categorical-variables">Inspect other categorical variables</a></li>
+  <li><a href="#date-and-time-corrections" id="toc-date-and-time-corrections" class="nav-link" data-scroll-target="#date-and-time-corrections">Date and time corrections</a></li>
+  <li><a href="#check-station-and-camera-names" id="toc-check-station-and-camera-names" class="nav-link" data-scroll-target="#check-station-and-camera-names">Check station and camera names</a></li>
+  <li><a href="#clean-the-record-table" id="toc-clean-the-record-table" class="nav-link" data-scroll-target="#clean-the-record-table">Clean the record table</a></li>
+  <li><a href="#what-is-an-independent-detection" id="toc-what-is-an-independent-detection" class="nav-link" data-scroll-target="#what-is-an-independent-detection">What is an independent detection?</a></li>
+  <li>
+<a href="#filtering-independent-records" id="toc-filtering-independent-records" class="nav-link" data-scroll-target="#filtering-independent-records">Filtering independent records</a>
+  <ul class="collapse">
+<li><a href="#lastrecord-versus-lastindependentrecord" id="toc-lastrecord-versus-lastindependentrecord" class="nav-link" data-scroll-target="#lastrecord-versus-lastindependentrecord"><code>lastRecord</code> versus <code>lastIndependentRecord</code></a></li>
+  </ul>
+</li>
+  <li><a href="#save-the-independent-records" id="toc-save-the-independent-records" class="nav-link" data-scroll-target="#save-the-independent-records">Save the independent records</a></li>
+  <li><a href="#camera-operation" id="toc-camera-operation" class="nav-link" data-scroll-target="#camera-operation">Camera operation</a></li>
+  <li><a href="#create-the-camera-operation-matrix" id="toc-create-the-camera-operation-matrix" class="nav-link" data-scroll-target="#create-the-camera-operation-matrix">Create the camera operation matrix</a></li>
+  <li><a href="#summarize-camera-operation" id="toc-summarize-camera-operation" class="nav-link" data-scroll-target="#summarize-camera-operation">Summarize camera operation</a></li>
+  <li><a href="#visualize-camera-operation" id="toc-visualize-camera-operation" class="nav-link" data-scroll-target="#visualize-camera-operation">Visualize camera operation</a></li>
+  <li><a href="#save-the-camera-operation-matrix" id="toc-save-the-camera-operation-matrix" class="nav-link" data-scroll-target="#save-the-camera-operation-matrix">Save the camera operation matrix</a></li>
+  <li><a href="#explore-the-independent-events" id="toc-explore-the-independent-events" class="nav-link" data-scroll-target="#explore-the-independent-events">Explore the independent events</a></li>
+  <li><a href="#prepare-the-camera-locations" id="toc-prepare-the-camera-locations" class="nav-link" data-scroll-target="#prepare-the-camera-locations">Prepare the camera locations</a></li>
+  <li><a href="#map-observed-species-richness" id="toc-map-observed-species-richness" class="nav-link" data-scroll-target="#map-observed-species-richness">Map observed species richness</a></li>
+  <li><a href="#map-one-species" id="toc-map-one-species" class="nav-link" data-scroll-target="#map-one-species">Map one species</a></li>
+  <li><a href="#optional-explore-activity-patterns" id="toc-optional-explore-activity-patterns" class="nav-link" data-scroll-target="#optional-explore-activity-patterns">Optional: explore activity patterns</a></li>
+  <li><a href="#create-a-survey-report" id="toc-create-a-survey-report" class="nav-link" data-scroll-target="#create-a-survey-report">Create a survey report</a></li>
+  <li>
+<a href="#what-is-inside-the-survey-report" id="toc-what-is-inside-the-survey-report" class="nav-link" data-scroll-target="#what-is-inside-the-survey-report">What is inside the survey report?</a>
+  <ul class="collapse">
+<li><a href="#survey-dates-and-effort" id="toc-survey-dates-and-effort" class="nav-link" data-scroll-target="#survey-dates-and-effort">Survey dates and effort</a></li>
+  <li><a href="#species-by-station" id="toc-species-by-station" class="nav-link" data-scroll-target="#species-by-station">Species by station</a></li>
+  <li><a href="#events-by-species" id="toc-events-by-species" class="nav-link" data-scroll-target="#events-by-species">Events by species</a></li>
+  <li><a href="#events-by-station" id="toc-events-by-station" class="nav-link" data-scroll-target="#events-by-station">Events by station</a></li>
+  <li><a href="#species-station-table-including-zeros" id="toc-species-station-table-including-zeros" class="nav-link" data-scroll-target="#species-station-table-including-zeros">Species × station table including zeros</a></li>
+  </ul>
+</li>
+  <li><a href="#save-useful-outputs" id="toc-save-useful-outputs" class="nav-link" data-scroll-target="#save-useful-outputs">Save useful outputs</a></li>
+  <li><a href="#why-sampling-effort-matters" id="toc-why-sampling-effort-matters" class="nav-link" data-scroll-target="#why-sampling-effort-matters">Why sampling effort matters</a></li>
+  <li><a href="#a-complete-camera-trap-workflow" id="toc-a-complete-camera-trap-workflow" class="nav-link" data-scroll-target="#a-complete-camera-trap-workflow">A complete camera-trap workflow</a></li>
+  <li><a href="#the-surveydashboard" id="toc-the-surveydashboard" class="nav-link" data-scroll-target="#the-surveydashboard">The surveyDashboard</a></li>
+  <li><a href="#import-data-into-the-dashboard" id="toc-import-data-into-the-dashboard" class="nav-link" data-scroll-target="#import-data-into-the-dashboard">Import data into the dashboard</a></li>
+  <li><a href="#what-can-the-dashboard-do" id="toc-what-can-the-dashboard-do" class="nav-link" data-scroll-target="#what-can-the-dashboard-do">What can the dashboard do?</a></li>
+  <li>
+<a href="#code-or-dashboard" id="toc-code-or-dashboard" class="nav-link" data-scroll-target="#code-or-dashboard">Code or dashboard?</a>
+  <ul class="collapse">
+<li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
+  <li><a href="#dashboard" id="toc-dashboard" class="nav-link" data-scroll-target="#dashboard">Dashboard</a></li>
+  </ul>
+</li>
+  </ul></nav>
+</div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">Module 9: Working with Camera-Trap Data using camtrapR</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="introduction" class="level2"><h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>We have reached the final module of the course.</p>
+<p>Until now, we have learned how to:</p>
+<ul>
+<li>organize an R project,</li>
+<li>create and inspect objects,</li>
+<li>work with data structures,</li>
+<li>import data,</li>
+<li>visualize data,</li>
+<li>troubleshoot code,</li>
+<li>manipulate datasets,</li>
+<li>and conduct exploratory analyses.</li>
+</ul>
+<p>Now we will put those skills together using a <strong>real camera-trap survey</strong>.</p>
+</section><section id="what-is-camtrapr" class="level2"><h2 class="anchored" data-anchor-id="what-is-camtrapr">What is camtrapR?</h2>
+<p><code>camtrapR</code> is an R package designed specifically for the management and analysis of camera-trap data.</p>
+<p>It includes tools for:</p>
+<ul>
+<li>organizing images and metadata,</li>
+<li>creating record tables,</li>
+<li>defining independent detection events,</li>
+<li>calculating camera operation and sampling effort,</li>
+<li>creating detection histories,</li>
+<li>mapping detections,</li>
+<li>exploring activity patterns,</li>
+<li>generating survey summaries,</li>
+<li>and preparing data for occupancy analyses.</li>
+</ul>
+<p>In this module, we already have a record table created from Timelapse.</p>
+<p>This means that we can begin directly with the tabular data.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Because we are starting from an existing record table rather than directly from images, we do not need to work with EXIF metadata or ExifTool in this exercise.</p>
+</div>
+</div>
+</section><section id="lets-get-started" class="level2"><h2 class="anchored" data-anchor-id="lets-get-started">Let’s get started</h2>
+<p>Open your <code>intro-r-course</code> project and create a new script.</p>
+<p>Save it inside:</p>
+<pre class="text"><code>scripts/</code></pre>
+<p>as:</p>
+<pre class="text"><code>module-09.R</code></pre>
+<p>Load the packages:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(camtrapR)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="two-different-tables" class="level2"><h2 class="anchored" data-anchor-id="two-different-tables">Two different tables</h2>
+<p>ith camtrapR we commonly require at least two types tables.</p>
+<section id="record-table" class="level3"><h3 class="anchored" data-anchor-id="record-table">Record table</h3>
+<p>The record table contains information about detections.</p>
+<p>Each row represents a camera-trap record.</p>
+<p>Examples of columns include:</p>
+<pre class="text"><code>Station
+Camera
+DateTime
+Species
+N_individuals
+Sex
+Age</code></pre>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/gpandradep/SFA-camera-traps/master/data/surveys/CR_2025/camtrapR/recordTable.csv"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(recordTable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          RootFolder             File           RelativePath   Station
+1 Field Station 2025     DSCF0004.AVI Control 0\\Control 0 A Control 0
+2 Field Station 2025     DSCF0134.JPG Control 1\\Control 1 B Control 1
+3 Field Station 2025     DSCF0425.JPG Control 1\\Control 1 B Control 1
+4 Field Station 2025     DSCF0429.JPG Control 1\\Control 1 B Control 1
+5 Field Station 2025     DSCF0428.AVI Control 1\\Control 1 B Control 1
+6 Field Station 2025 DSCF0407 (3).JPG Control 1\\Control 1 B Control 1
+       Camera            DateTime   Species N_individuals     Sex     Age
+1 Control 0 A 2025-05-15 14:53:02     Human             0                
+2 Control 1 B 2025-06-05 04:25:19 Armadillo             1 Unknown   Adult
+3 Control 1 B 2025-06-26 07:39:44 Armadillo             2 Unknown Unknown
+4 Control 1 B 2025-06-26 08:07:20 Armadillo             1 Unknown Unknown
+5 Control 1 B 2025-06-26 08:39:46 Armadillo             1 Unknown Unknown
+6 Control 1 B 2025-07-20 01:11:11 Armadillo             1 Unknown   Adult
+  Identifier Comments Favorite    DateTime_original year date_shift n_images
+1                        false  2025-05-15 14:53:02 2025         NA        3
+2                        false  2025-03-08 04:25:19 2025         89        2
+3                        false  2025-03-29 07:39:44 2025         89        2
+4                        false  2025-03-29 08:07:20 2025         89        1
+5                        false  2025-03-29 08:39:46 2025         89        1
+6                        false  2025-04-22 01:11:11 2025         89        2
+        Date     Time delta.time.secs delta.time.mins delta.time.hours
+1 2025-05-15 14:53:02               0             0.0              0.0
+2 2025-06-05 04:25:19               0             0.0              0.0
+3 2025-06-26 07:39:44         1826065         30434.4            507.2
+4 2025-06-26 08:07:20            1656            27.6              0.5
+5 2025-06-26 08:39:46            1946            32.4              0.5
+6 2025-07-20 01:11:11         2046685         34111.4            568.5
+  delta.time.days
+1             0.0
+2             0.0
+3            21.1
+4             0.0
+5             0.0
+6            23.7</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(recordTable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4164   23</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(recordTable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "RootFolder"        "File"              "RelativePath"     
+ [4] "Station"           "Camera"            "DateTime"         
+ [7] "Species"           "N_individuals"     "Sex"              
+[10] "Age"               "Identifier"        "Comments"         
+[13] "Favorite"          "DateTime_original" "year"             
+[16] "date_shift"        "n_images"          "Date"             
+[19] "Time"              "delta.time.secs"   "delta.time.mins"  
+[22] "delta.time.hours"  "delta.time.days"  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(recordTable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 4,164
+Columns: 23
+$ RootFolder        &lt;chr&gt; "Field Station 2025", "Field Station 2025", "Field S…
+$ File              &lt;chr&gt; "DSCF0004.AVI", "DSCF0134.JPG", "DSCF0425.JPG", "DSC…
+$ RelativePath      &lt;chr&gt; "Control 0\\Control 0 A", "Control 1\\Control 1 B", …
+$ Station           &lt;chr&gt; "Control 0", "Control 1", "Control 1", "Control 1", …
+$ Camera            &lt;chr&gt; "Control 0 A", "Control 1 B", "Control 1 B", "Contro…
+$ DateTime          &lt;chr&gt; "2025-05-15 14:53:02", "2025-06-05 04:25:19", "2025-…
+$ Species           &lt;chr&gt; "Human", "Armadillo", "Armadillo", "Armadillo", "Arm…
+$ N_individuals     &lt;int&gt; 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
+$ Sex               &lt;chr&gt; "", "Unknown", "Unknown", "Unknown", "Unknown", "Unk…
+$ Age               &lt;chr&gt; "", "Adult", "Unknown", "Unknown", "Unknown", "Adult…
+$ Identifier        &lt;chr&gt; "", "", "", "", "", "", "", "", "", "", "", "", "", …
+$ Comments          &lt;chr&gt; "", "", "", "", "", "", "", "", "ukn Lepidoptera", "…
+$ Favorite          &lt;chr&gt; "false", "false", "false", "false", "false", "false"…
+$ DateTime_original &lt;chr&gt; " 2025-05-15 14:53:02", " 2025-03-08 04:25:19", " 20…
+$ year              &lt;int&gt; 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025…
+$ date_shift        &lt;int&gt; NA, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, …
+$ n_images          &lt;int&gt; 3, 2, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2…
+$ Date              &lt;chr&gt; "2025-05-15", "2025-06-05", "2025-06-26", "2025-06-2…
+$ Time              &lt;chr&gt; "14:53:02", "04:25:19", "07:39:44", "08:07:20", "08:…
+$ delta.time.secs   &lt;int&gt; 0, 0, 1826065, 1656, 1946, 2046685, 3601, 0, 2332886…
+$ delta.time.mins   &lt;dbl&gt; 0.0, 0.0, 30434.4, 27.6, 32.4, 34111.4, 60.0, 0.0, 3…
+$ delta.time.hours  &lt;dbl&gt; 0.0, 0.0, 507.2, 0.5, 0.5, 568.5, 1.0, 0.0, 648.0, 0…
+$ delta.time.days   &lt;dbl&gt; 0.0, 0.0, 21.1, 0.0, 0.0, 23.7, 0.0, 0.0, 27.0, 0.0,…</code></pre>
+</div>
+</div>
+</section><section id="camera-trap-table" class="level3"><h3 class="anchored" data-anchor-id="camera-trap-table">Camera-trap table</h3>
+<p>The camera-trap table describes the sampling design.</p>
+<p>It contains information such as:</p>
+<pre class="text"><code>Station
+Camera
+longitude
+latitude
+SetupDate
+RetrievalDate
+Problem1_from
+Problem1_to</code></pre>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>CTtable <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://raw.githubusercontent.com/gpandradep/SFA-camera-traps/master/data/surveys/CR_2025/camtrapR/CTtable.csv"</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(CTtable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Station      Camera longitude latitude SetupDate RetrievalDate
+1 Hardwood Canopy 1  Canopy 1_1 -94.93463 31.54623  6/3/2025    11/21/2025
+2 Hardwood Canopy 3  Canopy 3_1 -94.93457 31.54639 5/20/2025    11/21/2025
+3         Control 0 Control 0 A -94.90398 31.56027 5/15/2025    11/14/2025
+4         Control 0 Control 0 B -94.90398 31.56027 5/15/2025    11/14/2025
+5         Control 1 Control 1 A -94.93605 31.54674  6/3/2025    11/14/2025
+6         Control 1 Control 1 B -94.93605 31.54674  6/3/2025    11/14/2025
+  Problem1_from Problem1_to
+1     9/30/2025  11/21/2025
+2     9/16/2025  11/21/2025
+3      6/3/2025  11/14/2025
+4     5/15/2025  11/14/2025
+5      6/3/2025  11/14/2025
+6     7/12/2025  11/14/2025</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(CTtable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32  8</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(CTtable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Station"       "Camera"        "longitude"     "latitude"     
+[5] "SetupDate"     "RetrievalDate" "Problem1_from" "Problem1_to"  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(CTtable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 32
+Columns: 8
+$ Station       &lt;chr&gt; "Hardwood Canopy 1", "Hardwood Canopy 3", "Control 0", "…
+$ Camera        &lt;chr&gt; "Canopy 1_1", "Canopy 3_1", "Control 0 A", "Control 0 B"…
+$ longitude     &lt;dbl&gt; -94.93463, -94.93457, -94.90398, -94.90398, -94.93605, -…
+$ latitude      &lt;dbl&gt; 31.54623, 31.54639, 31.56027, 31.56027, 31.54674, 31.546…
+$ SetupDate     &lt;chr&gt; "6/3/2025", "5/20/2025", "5/15/2025", "5/15/2025", "6/3/…
+$ RetrievalDate &lt;chr&gt; "11/21/2025", "11/21/2025", "11/14/2025", "11/14/2025", …
+$ Problem1_from &lt;chr&gt; "9/30/2025", "9/16/2025", "6/3/2025", "5/15/2025", "6/3/…
+$ Problem1_to   &lt;chr&gt; "11/21/2025", "11/21/2025", "11/14/2025", "11/14/2025", …</code></pre>
+</div>
+</div>
+<p>This distinction is very important.</p>
+<pre class="text"><code>recordTable
+      ↓
+What did we detect?
+
+CTtable
+      ↓
+When and where were we sampling?</code></pre>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Do not begin running camera-trap functions immediately after importing your data.</p>
+<p>First make sure that:</p>
+<ul>
+<li>station names match,</li>
+<li>camera names match,</li>
+<li>dates make sense,</li>
+<li>species names are consistent,</li>
+<li>and the sampling period is correctly represented.</li>
+</ul>
+</div>
+</div>
+</section></section><section id="inspect-the-species-names" class="level2"><h2 class="anchored" data-anchor-id="inspect-the-species-names">Inspect the species names</h2>
+<p>Let’s begin with a simple count:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    Species,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sort =</span> <span class="cn">TRUE</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Species    n
+1      White-tailed deer 1334
+2              Armadillo  585
+3                 Racoon  571
+4                    Hog  466
+5       Virginia opossum  332
+6  Eastern gray squirrel  246
+7                 Coyote  101
+8                    Bug   99
+9                  Human   85
+10                  Bird   81
+11    Eastern Cottontail   69
+12          Fox squirrel   49
+13           Wild turkey   45
+14                Bobcat   30
+15         Striped Skunk   20
+16        Turkey vulture   19
+17                Rodent   15
+18          Domestic dog    5
+19       Flying squirrel    5
+20         Black vulture    3
+21          Domestic cat    2
+22           River otter    2</code></pre>
+</div>
+</div>
+<p>You may notice categories that are not useful for our current wildlife analysis.</p>
+<p>For example:</p>
+<pre class="text"><code>Human
+Bug
+Bird
+Rodent</code></pre>
+<p>These categories may still be useful for other purposes, but for this exercise we will focus on records identified to a wildlife species.</p>
+<p>You may also notice:</p>
+<pre class="text"><code>Racoon</code></pre>
+<p>instead of:</p>
+<pre class="text"><code>Raccoon</code></pre>
+<p>This is a simple spelling inconsistency, but if we do not correct it R will treat them as different species.</p>
+</section><section id="inspect-other-categorical-variables" class="level2"><h2 class="anchored" data-anchor-id="inspect-other-categorical-variables">Inspect other categorical variables</h2>
+<p>We can check:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    Sex,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sort =</span> <span class="cn">TRUE</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Sex    n
+1 Unknown 2936
+2  Famale  582
+3    Male  544
+4          102</code></pre>
+</div>
+</div>
+<p>and:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    Age,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sort =</span> <span class="cn">TRUE</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Age    n
+1    Adult 2548
+2  Unknown 1445
+3            94
+4 Juvenile   77</code></pre>
+</div>
+</div>
+<p>Again, we may find values that need attention.</p>
+<p>For example:</p>
+<pre class="text"><code>Famale</code></pre>
+<p>should probably be:</p>
+<pre class="text"><code>Female</code></pre>
+<p>This is why exploratory analysis should happen before formal analysis.</p>
+</section><section id="date-and-time-corrections" class="level2"><h2 class="anchored" data-anchor-id="date-and-time-corrections">Date and time corrections</h2>
+<p>Our record table contains:</p>
+<pre class="text"><code>DateTime
+DateTime_original
+date_shift</code></pre>
+<p>This tells us something important.</p>
+<p>Some camera clocks required corrections during data processing.</p>
+<p>We can inspect those records:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(date_shift)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    Camera,</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>    DateTime_original,</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>    DateTime,</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>    date_shift</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>() <span class="co"># Remove to show all rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Camera    DateTime_original            DateTime date_shift
+1 Control 1 B  2025-03-08 04:25:19 2025-06-05 04:25:19         89
+2 Control 1 B  2025-03-29 07:39:44 2025-06-26 07:39:44         89
+3 Control 1 B  2025-03-29 08:07:20 2025-06-26 08:07:20         89
+4 Control 1 B  2025-03-29 08:39:46 2025-06-26 08:39:46         89
+5 Control 1 B  2025-04-22 01:11:11 2025-07-20 01:11:11         89
+6 Control 1 B  2025-04-22 02:11:12 2025-07-20 02:11:12         89</code></pre>
+</div>
+</div>
+<p>The corrected:</p>
+<pre class="text"><code>DateTime</code></pre>
+<p>will be the date and time we use in our analysis.</p>
+<p>The original value is still preserved for reference.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Whenever possible, do not overwrite information without keeping a record of what was changed.</p>
+<p>Keeping both the original and corrected values makes your workflow easier to audit later.</p>
+</div>
+</div>
+</section><section id="check-station-and-camera-names" class="level2"><h2 class="anchored" data-anchor-id="check-station-and-camera-names">Check station and camera names</h2>
+<p>The record table and camera table need to refer to the same sampling units.</p>
+<p>A useful way to check this is with <code>anti_join()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>recordTable <span class="sc">|&gt;</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    Station,</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>    Camera</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    CTtable <span class="sc">|&gt;</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">distinct</span>(</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>        Station,</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>        Camera</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Station"</span>,</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Camera"</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Station        Camera
+1 Control 2 Control 2 A.2
+2 Control 2   control 2 B</code></pre>
+</div>
+</div>
+<p>Any rows returned here deserve investigation.</p>
+<p>For this dataset, one camera name needs to be standardized:</p>
+<pre class="text"><code>Control 2 A.2</code></pre>
+<p>to:</p>
+<pre class="text"><code>Control 2 A</code></pre>
+<p>This is not a general rule.</p>
+<p>It is a correction specific to this dataset.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Never automatically change a camera or station name just because it looks unusual.</p>
+<p>First confirm what the name should be using field notes, metadata, or the original data.</p>
+</div>
+</div>
+</section><section id="clean-the-record-table" class="level2"><h2 class="anchored" data-anchor-id="clean-the-record-table">Clean the record table</h2>
+<p>Now we can create a cleaned version of the record table.</p>
+<p>We will:</p>
+<ul>
+<li>remove canopy cameras because we are focusing on the ground-camera survey,</li>
+<li>remove broad non-target categories,</li>
+<li>correct known spelling inconsistencies,</li>
+<li>standardize one camera name,</li>
+<li>and keep only records within the deployment period.</li>
+</ul>
+<p>First, create a cleaned camera table removing canopy cameras:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>CTtable_clean <span class="ot">&lt;-</span> CTtable <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Detect the word "Canopy" on the Station Column and delete it</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">str_detect</span>(</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>      Station,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Canopy"</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Now create a table containing the deployment dates:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>deployment_dates <span class="ot">&lt;-</span> CTtable_clean <span class="sc">|&gt;</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    Station,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    Camera,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">SetupDate =</span> <span class="fu">mdy</span>(SetupDate),</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">RetrievalDate =</span> <span class="fu">mdy</span>(RetrievalDate)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Then clean the records:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>records_clean <span class="ot">&lt;-</span> recordTable <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Remove Canopy cameras from the recordtable</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">str_detect</span>(</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>      Station,</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Canopy"</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Remove some winde species categories</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span>Species <span class="sc">%in%</span> <span class="fu">c</span>(</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Bug"</span>,</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Human"</span>,</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Bird"</span>,</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Rodent"</span></span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Fix the spelling </span></span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">Species =</span> <span class="fu">case_when</span>(</span>
+<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>      Species <span class="sc">==</span> <span class="st">"Racoon"</span> <span class="sc">~</span> <span class="st">"Raccoon"</span>,</span>
+<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> Species</span>
+<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">Sex =</span> <span class="fu">case_when</span>(</span>
+<span id="cb46-25"><a href="#cb46-25" aria-hidden="true" tabindex="-1"></a>      Sex <span class="sc">==</span> <span class="st">"Famale"</span> <span class="sc">~</span> <span class="st">"Female"</span>,</span>
+<span id="cb46-26"><a href="#cb46-26" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> Sex</span>
+<span id="cb46-27"><a href="#cb46-27" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb46-28"><a href="#cb46-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">Camera =</span> <span class="fu">case_when</span>(</span>
+<span id="cb46-29"><a href="#cb46-29" aria-hidden="true" tabindex="-1"></a>      Camera <span class="sc">==</span> <span class="st">"Control 2 A.2"</span> <span class="sc">~</span> <span class="st">"Control 2 A"</span>,</span>
+<span id="cb46-30"><a href="#cb46-30" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> Camera</span>
+<span id="cb46-31"><a href="#cb46-31" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb46-32"><a href="#cb46-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> <span class="fu">as.Date</span>(DateTime)</span>
+<span id="cb46-33"><a href="#cb46-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-34"><a href="#cb46-34" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Joint record table with deplyment dates table</span></span>
+<span id="cb46-35"><a href="#cb46-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb46-36"><a href="#cb46-36" aria-hidden="true" tabindex="-1"></a>    deployment_dates,</span>
+<span id="cb46-37"><a href="#cb46-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(</span>
+<span id="cb46-38"><a href="#cb46-38" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Station"</span>,</span>
+<span id="cb46-39"><a href="#cb46-39" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Camera"</span></span>
+<span id="cb46-40"><a href="#cb46-40" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb46-41"><a href="#cb46-41" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-42"><a href="#cb46-42" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Filter records outside sampling period</span></span>
+<span id="cb46-43"><a href="#cb46-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb46-44"><a href="#cb46-44" aria-hidden="true" tabindex="-1"></a>    Date <span class="sc">&gt;=</span> SetupDate,</span>
+<span id="cb46-45"><a href="#cb46-45" aria-hidden="true" tabindex="-1"></a>    Date <span class="sc">&lt;=</span> RetrievalDate</span>
+<span id="cb46-46"><a href="#cb46-46" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-47"><a href="#cb46-47" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb46-48"><a href="#cb46-48" aria-hidden="true" tabindex="-1"></a>  <span class="co"># remove records from an specific camera</span></span>
+<span id="cb46-49"><a href="#cb46-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb46-50"><a href="#cb46-50" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span>(</span>
+<span id="cb46-51"><a href="#cb46-51" aria-hidden="true" tabindex="-1"></a>      Camera <span class="sc">==</span> <span class="st">"Fish 3 A"</span> <span class="sc">&amp;</span></span>
+<span id="cb46-52"><a href="#cb46-52" aria-hidden="true" tabindex="-1"></a>      Date <span class="sc">&lt;</span> <span class="fu">ymd</span>(<span class="st">"2025-06-06"</span>)</span>
+<span id="cb46-53"><a href="#cb46-53" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb46-54"><a href="#cb46-54" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb46-55"><a href="#cb46-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb46-56"><a href="#cb46-56" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span>SetupDate,</span>
+<span id="cb46-57"><a href="#cb46-57" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span>RetrievalDate</span>
+<span id="cb46-58"><a href="#cb46-58" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Compare the number of records:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(recordTable)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4164</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(records_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2784</code></pre>
+</div>
+</div>
+<p>Cleaning a dataset often means making decisions.</p>
+<p>Those decisions should be documented in your script.</p>
+</section><section id="what-is-an-independent-detection" class="level2"><h2 class="anchored" data-anchor-id="what-is-an-independent-detection">What is an independent detection?</h2>
+<p>A camera may take several photos or videos of the same animal during a single visit.</p>
+<p>For example:</p>
+<pre class="text"><code>08:00  raccoon
+08:02  raccoon
+08:04  raccoon
+08:07  raccoon</code></pre>
+<p>Counting these as four independent detections would probably exaggerate the amount of animal activity.</p>
+<p>For this exercise, we will consider records of the same species at the same station to be independent when they are separated by at least:</p>
+<pre class="text"><code>30 minutes</code></pre>
+<p>This threshold is a <strong>sampling decision</strong>, not a universal biological rule.</p>
+<p>Different projects may use different definitions.</p>
+</section><section id="filtering-independent-records" class="level2"><h2 class="anchored" data-anchor-id="filtering-independent-records">Filtering independent records</h2>
+<p>Because we already have a record table, we can use:</p>
+<pre class="text"><code>filterRecordTable()</code></pre>
+<p>We will use:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>independent_records <span class="ot">&lt;-</span> <span class="fu">filterRecordTable</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordTable =</span> <span class="fu">as.data.frame</span>(records_clean), <span class="co"># record table</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">minDeltaTime =</span> <span class="dv">30</span>, <span class="co"># independence time</span></span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">deltaTimeComparedTo =</span> <span class="st">"lastRecord"</span>, <span class="co"># compare to a last record</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesCol =</span> <span class="st">"Species"</span>, <span class="co"># species column</span></span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stationCol =</span> <span class="st">"Station"</span>, <span class="co"># Station column</span></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeCol =</span> <span class="st">"DateTime"</span>, <span class="co"># Date and time column</span></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeFormat =</span> <span class="st">"ymd HMS"</span>, <span class="co"># Date and time format</span></span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">removeDuplicateRecords =</span> <span class="cn">TRUE</span>, <span class="co"># Remove non-independent record</span></span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">timeZone =</span> <span class="st">"America/Chicago"</span> <span class="co"># Time zone</span></span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Control 1:     62 images    0 duplicates removed      |==                  |    8%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Control 2:    124 images    0 duplicates removed      |===                 |   17%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Control 3:    197 images    0 duplicates removed      |=====               |   25%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Control 4:    167 images    0 duplicates removed      |=======             |   33%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Fish 0   :    748 images    0 duplicates removed      |========            |   42%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Fish 1   :    122 images    0 duplicates removed      |==========          |   50%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Fish 2   :    556 images    0 duplicates removed      |============        |   58%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Fish 3   :     32 images    0 duplicates removed      |=============       |   67%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Perfume 0:    423 images    0 duplicates removed      |===============     |   75%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Perfume 1:     30 images    0 duplicates removed      |=================   |   83%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Perfume 2:    246 images    0 duplicates removed      |==================  |   92%</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Perfume 3:     77 images    0 duplicates removed      |====================|  100%</code></pre>
+</div>
+</div>
+<p>Notice that we did <strong>not</strong> specify <code>cameraCol</code>.</p>
+<p>Our ground stations use paired cameras, and here we want detections from the two cameras at the same station to represent the same sampling unit.</p>
+<p>We can compare:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(records_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2784</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(independent_records)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2625</code></pre>
+</div>
+</div>
+<section id="lastrecord-versus-lastindependentrecord" class="level3"><h3 class="anchored" data-anchor-id="lastrecord-versus-lastindependentrecord">
+<code>lastRecord</code> versus <code>lastIndependentRecord</code>
+</h3>
+<p><code>camtrapR</code> provides two ways to calculate the time threshold.</p>
+<pre class="text"><code>lastRecord</code></pre>
+<p>compares a detection with the immediately previous detection.</p>
+<pre class="text"><code>lastIndependentRecord</code></pre>
+<p>compares it with the previous record that was already considered independent.</p>
+<p>These definitions can produce different numbers of events.</p>
+<p>For this exercise we are using:</p>
+<pre class="text"><code>lastRecord</code></pre>
+<p>with a 30-minute threshold.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Whenever you report independent camera-trap events, document:</p>
+<ul>
+<li>the temporal threshold,</li>
+<li>the unit of analysis,</li>
+<li>and how independence was defined.</li>
+</ul>
+</div>
+</div>
+</section></section><section id="save-the-independent-records" class="level2"><h2 class="anchored" data-anchor-id="save-the-independent-records">Save the independent records</h2>
+<p>We can save our processed dataset:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>  independent_records,</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"outputs/CR_2025_independent_records.csv"</span></span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Now we have a dataset that can be reused for exploratory summaries and several <code>camtrapR</code> functions.</p>
+</section><section id="camera-operation" class="level2"><h2 class="anchored" data-anchor-id="camera-operation">Camera operation</h2>
+<p>Detections are only one part of a camera-trap survey.</p>
+<p>We also need to know:</p>
+<blockquote class="blockquote">
+<p>When were the cameras actually operating?</p>
+</blockquote>
+<p>Our <code>CTtable</code> contains:</p>
+<pre class="text"><code>SetupDate
+RetrievalDate
+Problem1_from
+Problem1_to</code></pre>
+<p>This allows us to account for periods when cameras were not operational.</p>
+<p>The current survey uses paired cameras at many stations.</p>
+<p>For this exercise, the two cameras at a station are considered part of the same sampling unit.</p>
+<p>If at least one camera in the pair was working, we will consider the station operational.</p>
+</section><section id="create-the-camera-operation-matrix" class="level2"><h2 class="anchored" data-anchor-id="create-the-camera-operation-matrix">Create the camera operation matrix</h2>
+<p>We can use:</p>
+<pre class="text"><code>cameraOperation()</code></pre>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>camop <span class="ot">&lt;-</span> <span class="fu">cameraOperation</span>(</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">CTtable =</span> CTtable_clean,</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">stationCol =</span> <span class="st">"Station"</span>, </span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cameraCol =</span> <span class="st">"Camera"</span>,</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">setupCol =</span> <span class="st">"SetupDate"</span>,</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">retrievalCol =</span> <span class="st">"RetrievalDate"</span>,</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">hasProblems =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">byCamera =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">allCamsOn =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">camerasIndependent =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb77-11"><a href="#cb77-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">dateFormat =</span> <span class="st">"mdy"</span></span>
+<span id="cb77-12"><a href="#cb77-12" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The result is a matrix.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(camop)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "camOp"  "matrix" "array" </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(camop)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  13 191</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>camop</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Camera trap station operation matrix based on
+13 stations monitored from 2025-05-15 till 2025-11-21,
+representing 191 days (178 active):</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            2025-05-15 2025-05-16 2025-05-17 ...(185 more) 2025-11-19
+Control 0          0.5          1          1           ...         NA
+Control 1           NA         NA         NA           ...         NA
+Control 2           NA         NA         NA           ...          0
+Control 3           NA         NA         NA           ...         NA
+...(5 more)        ...        ...        ...           ...        ...
+Perfume 0          0.5          1          1           ...         NA
+Perfume 1           NA         NA         NA           ...         NA
+Perfume 2           NA         NA         NA           ...          0
+Perfume 3           NA         NA         NA           ...         NA
+            2025-11-20 2025-11-21
+Control 0           NA         NA
+Control 1           NA         NA
+Control 2            0          0
+Control 3           NA         NA
+...(5 more)        ...        ...
+Perfume 0           NA         NA
+Perfume 1           NA         NA
+Perfume 2            0          0
+Perfume 3           NA         NA
+# Use `print(nRows = ...)` to see more rows
+# Use `print(nCols = ...)` to see more columns</code></pre>
+</div>
+</div>
+<p>Rows represent camera stations.</p>
+<p>Columns represent days.</p>
+<p>The values describe camera operation.</p>
+</section><section id="summarize-camera-operation" class="level2"><h2 class="anchored" data-anchor-id="summarize-camera-operation">Summarize camera operation</h2>
+<p><code>camtrapR</code> provides a summary method:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(camop)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Camera Trap Station Operation Summary ===
+
+SURVEY SPECIFICATION
+  Station column:    Station
+  Setup column:      SetupDate
+  Retrieval column:  RetrievalDate
+
+PERIOD
+  From: 2025-05-15
+  To:   2025-11-21
+
+DIMENSIONS
+  Stations: 13
+  Days:     191
+
+EFFORT
+  Active days:            178 out of 191 days (at least 1 station active)
+  Active trap-days:       1165.0 (sum of effort across all stations and days)
+  Problem trap-days:      1046 (42.1% of 2483 station-days)
+  Not set up trap-days:   269 (10.8% of 2483 station-days)
+
+STATION-LEVEL SUMMARY
+    Station     Monitored   Active   Problem  
+    ------------------------------------------
+    Control 0   184         18.5     165      
+    Control 1   165         38.5     126      
+    Control 2   171         119.0    52       
+    Control 3   163         120.0    43       
+    Control 4   165         79.0     86       
+    Fish 0      184         177.5    6        
+    Fish 1      165         48.0     117      
+    Fish 2      171         80.0     91       
+    Fish 3      163         121.0    42       
+    Perfume 0   184         119.5    64       
+
+  ... 3 more row(s) not shown (use `summary(nStationsMax = ...)` to see more)</code></pre>
+</div>
+</div>
+<p>This provides information about:</p>
+<ul>
+<li>the survey period,</li>
+<li>camera stations,</li>
+<li>active sampling days,</li>
+<li>and camera operation.</li>
+</ul></section><section id="visualize-camera-operation" class="level2"><h2 class="anchored" data-anchor-id="visualize-camera-operation">Visualize camera operation</h2>
+<p>We can also plot the operation matrix directly:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(camop)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="09-camtrapR_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This type of figure is extremely useful.</p>
+<p>It can reveal:</p>
+<ul>
+<li>cameras that stopped early,</li>
+<li>long malfunction periods,</li>
+<li>unexpected setup dates,</li>
+<li>incorrect years,</li>
+<li>or other inconsistencies.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Camera-operation plots are not only figures for a report.</p>
+<p>They are also a <strong>data-quality check</strong>.</p>
+</div>
+</div>
+</section><section id="save-the-camera-operation-matrix" class="level2"><h2 class="anchored" data-anchor-id="save-the-camera-operation-matrix">Save the camera operation matrix</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>  camop,</span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"outputs/CR_2025_camera_operation.csv"</span></span>
+<span id="cb88-4"><a href="#cb88-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section><section id="explore-the-independent-events" class="level2"><h2 class="anchored" data-anchor-id="explore-the-independent-events">Explore the independent events</h2>
+<p>Now let’s return to the independent detections.</p>
+<p>How many events do we have for each species?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>species_events <span class="ot">&lt;-</span> independent_records <span class="sc">|&gt;</span></span>
+<span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb89-3"><a href="#cb89-3" aria-hidden="true" tabindex="-1"></a>    Species,</span>
+<span id="cb89-4"><a href="#cb89-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sort =</span> <span class="cn">TRUE</span></span>
+<span id="cb89-5"><a href="#cb89-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb89-6"><a href="#cb89-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb89-7"><a href="#cb89-7" aria-hidden="true" tabindex="-1"></a>species_events</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Species   n
+1      White-tailed deer 763
+2                Raccoon 476
+3              Armadillo 383
+4       Virginia opossum 253
+5                    Hog 246
+6  Eastern gray squirrel 200
+7                 Coyote  85
+8     Eastern Cottontail  66
+9           Fox squirrel  47
+10           Wild turkey  35
+11                Bobcat  28
+12         Striped Skunk  17
+13        Turkey vulture  16
+14          Domestic dog   3
+15         Black vulture   2
+16          Domestic cat   2
+17           River otter   2
+18       Flying squirrel   1</code></pre>
+</div>
+</div>
+<p>We can visualize them:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>species_events <span class="sc">|&gt;</span></span>
+<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(</span>
+<span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">x =</span> <span class="fu">reorder</span>(</span>
+<span id="cb91-5"><a href="#cb91-5" aria-hidden="true" tabindex="-1"></a>        Species,</span>
+<span id="cb91-6"><a href="#cb91-6" aria-hidden="true" tabindex="-1"></a>        n</span>
+<span id="cb91-7"><a href="#cb91-7" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb91-8"><a href="#cb91-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> n</span>
+<span id="cb91-9"><a href="#cb91-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb91-10"><a href="#cb91-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb91-11"><a href="#cb91-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(</span>
+<span id="cb91-12"><a href="#cb91-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span></span>
+<span id="cb91-13"><a href="#cb91-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb91-14"><a href="#cb91-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb91-15"><a href="#cb91-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb91-16"><a href="#cb91-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Species"</span>,</span>
+<span id="cb91-17"><a href="#cb91-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Independent detection events"</span>,</span>
+<span id="cb91-18"><a href="#cb91-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Independent camera-trap detections"</span></span>
+<span id="cb91-19"><a href="#cb91-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb91-20"><a href="#cb91-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="09-camtrapR_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Remember:</p>
+<pre class="text"><code>more independent detections</code></pre>
+<p>does not necessarily mean:</p>
+<pre class="text"><code>greater abundance</code></pre>
+<p>Detection rates can also be influenced by animal activity, detectability, camera placement, bait, habitat, and sampling effort.</p>
+</section><section id="prepare-the-camera-locations" class="level2"><h2 class="anchored" data-anchor-id="prepare-the-camera-locations">Prepare the camera locations</h2>
+<p>For maps, we only need one coordinate per station.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>CT_map <span class="ot">&lt;-</span> CTtable_clean <span class="sc">|&gt;</span></span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a>    Station,</span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a>    longitude,</span>
+<span id="cb94-5"><a href="#cb94-5" aria-hidden="true" tabindex="-1"></a>    latitude</span>
+<span id="cb94-6"><a href="#cb94-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb94-7"><a href="#cb94-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(</span>
+<span id="cb94-8"><a href="#cb94-8" aria-hidden="true" tabindex="-1"></a>    longitude,</span>
+<span id="cb94-9"><a href="#cb94-9" aria-hidden="true" tabindex="-1"></a>    latitude</span>
+<span id="cb94-10"><a href="#cb94-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb94-11"><a href="#cb94-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb94-12"><a href="#cb94-12" aria-hidden="true" tabindex="-1"></a>CT_map</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Station longitude latitude
+1  Control 0 -94.90398 31.56027
+2  Control 1 -94.93605 31.54674
+3  Control 2 -94.90967 31.53631
+4  Control 3 -94.92922 31.53477
+5     Fish 0 -94.90796 31.56010
+6     Fish 1 -94.93844 31.54379
+7     Fish 2 -94.91179 31.53513
+8     Fish 3 -94.92729 31.53282
+9  Perfume 0 -94.90648 31.55830
+10 Perfume 1 -94.93809 31.54758
+11 Perfume 2 -94.91055 31.53344
+12 Perfume 3 -94.92946 31.53155</code></pre>
+</div>
+</div>
+<p>Notice that some stations may have missing coordinates.</p>
+<p>Those stations can still contribute to other analyses, but they cannot be displayed on a spatial map until their coordinates are available.</p>
+</section><section id="map-observed-species-richness" class="level2"><h2 class="anchored" data-anchor-id="map-observed-species-richness">Map observed species richness</h2>
+<p><code>camtrapR</code> includes:</p>
+<pre class="text"><code>detectionMaps()</code></pre>
+<p>We can first create a map of observed species richness.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb97"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb97-1"><a href="#cb97-1" aria-hidden="true" tabindex="-1"></a>map_records <span class="ot">&lt;-</span> independent_records <span class="sc">|&gt;</span></span>
+<span id="cb97-2"><a href="#cb97-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb97-3"><a href="#cb97-3" aria-hidden="true" tabindex="-1"></a>    Station <span class="sc">%in%</span> CT_map<span class="sc">$</span>Station</span>
+<span id="cb97-4"><a href="#cb97-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Then:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a><span class="fu">detectionMaps</span>(</span>
+<span id="cb98-2"><a href="#cb98-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">CTtable =</span> CT_map,</span>
+<span id="cb98-3"><a href="#cb98-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordTable =</span> map_records,</span>
+<span id="cb98-4"><a href="#cb98-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Xcol =</span> <span class="st">"longitude"</span>,</span>
+<span id="cb98-5"><a href="#cb98-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ycol =</span> <span class="st">"latitude"</span>,</span>
+<span id="cb98-6"><a href="#cb98-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stationCol =</span> <span class="st">"Station"</span>,</span>
+<span id="cb98-7"><a href="#cb98-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesCol =</span> <span class="st">"Species"</span>,</span>
+<span id="cb98-8"><a href="#cb98-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">printLabels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb98-9"><a href="#cb98-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">richnessPlot =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb98-10"><a href="#cb98-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesPlots =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb98-11"><a href="#cb98-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">addLegend =</span> <span class="cn">TRUE</span></span>
+<span id="cb98-12"><a href="#cb98-12" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="09-camtrapR_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Each point represents a camera station.</p>
+<p>The map summarizes the number of species detected at each station.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is <strong>observed richness</strong>.</p>
+<p>It does not account for imperfect detection or differences in sampling effort.</p>
+</div>
+</div>
+</section><section id="map-one-species" class="level2"><h2 class="anchored" data-anchor-id="map-one-species">Map one species</h2>
+<p>We can also explore the spatial distribution of one species.</p>
+<p>For example:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb99"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a><span class="fu">detectionMaps</span>(</span>
+<span id="cb99-2"><a href="#cb99-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">CTtable =</span> CT_map,</span>
+<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordTable =</span> map_records,</span>
+<span id="cb99-4"><a href="#cb99-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Xcol =</span> <span class="st">"longitude"</span>,</span>
+<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ycol =</span> <span class="st">"latitude"</span>,</span>
+<span id="cb99-6"><a href="#cb99-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stationCol =</span> <span class="st">"Station"</span>,</span>
+<span id="cb99-7"><a href="#cb99-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesCol =</span> <span class="st">"Species"</span>,</span>
+<span id="cb99-8"><a href="#cb99-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesToShow =</span> <span class="st">"White-tailed deer"</span>,</span>
+<span id="cb99-9"><a href="#cb99-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">printLabels =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb99-10"><a href="#cb99-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">richnessPlot =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb99-11"><a href="#cb99-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesPlots =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb99-12"><a href="#cb99-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">addLegend =</span> <span class="cn">TRUE</span></span>
+<span id="cb99-13"><a href="#cb99-13" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="09-camtrapR_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This gives us a quick exploratory view of where a species was detected.</p>
+<p>Again, this is a map of <strong>detections</strong>, not a map of abundance or habitat preference.</p>
+</section><section id="optional-explore-activity-patterns" class="level2"><h2 class="anchored" data-anchor-id="optional-explore-activity-patterns">Optional: explore activity patterns</h2>
+<p><code>camtrapR</code> can also use the timestamps in the record table to explore diel activity.</p>
+<p>For example:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">activityDensity</span>(</span>
+<span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordTable =</span> independent_records,</span>
+<span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">species =</span> <span class="st">"White-tailed deer"</span>,</span>
+<span id="cb100-4"><a href="#cb100-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesCol =</span> <span class="st">"Species"</span>,</span>
+<span id="cb100-5"><a href="#cb100-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeCol =</span> <span class="st">"DateTime"</span>,</span>
+<span id="cb100-6"><a href="#cb100-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeFormat =</span> <span class="st">"ymd HMS"</span>,</span>
+<span id="cb100-7"><a href="#cb100-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">add.rug =</span> <span class="cn">TRUE</span></span>
+<span id="cb100-8"><a href="#cb100-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="09-camtrapR_files/figure-html/unnamed-chunk-29-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This produces a kernel-density estimate of activity through the 24-hour cycle.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Activity analyses require enough independent records to estimate a meaningful pattern.</p>
+<p>A smooth curve does not automatically mean that the estimate is reliable when sample size is very small.</p>
+</div>
+</div>
+</section><section id="create-a-survey-report" class="level2"><h2 class="anchored" data-anchor-id="create-a-survey-report">Create a survey report</h2>
+<p>One of the most useful functions in <code>camtrapR</code> is:</p>
+<pre class="text"><code>surveyReport()</code></pre>
+<p>It combines information from:</p>
+<pre class="text"><code>recordTable
++
+CTtable
++
+camera operation</code></pre>
+<p>and creates several useful summaries.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">surveyReport</span>(</span>
+<span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordTable =</span> independent_records,</span>
+<span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">CTtable =</span> CTtable_clean,</span>
+<span id="cb103-4"><a href="#cb103-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">camOp =</span> camop,</span>
+<span id="cb103-5"><a href="#cb103-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">speciesCol =</span> <span class="st">"Species"</span>,</span>
+<span id="cb103-6"><a href="#cb103-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stationCol =</span> <span class="st">"Station"</span>,</span>
+<span id="cb103-7"><a href="#cb103-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">cameraCol =</span> <span class="st">"Camera"</span>,</span>
+<span id="cb103-8"><a href="#cb103-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">setupCol =</span> <span class="st">"SetupDate"</span>,</span>
+<span id="cb103-9"><a href="#cb103-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">retrievalCol =</span> <span class="st">"RetrievalDate"</span>,</span>
+<span id="cb103-10"><a href="#cb103-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">CTDateFormat =</span> <span class="st">"mdy"</span>,</span>
+<span id="cb103-11"><a href="#cb103-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeCol =</span> <span class="st">"DateTime"</span>,</span>
+<span id="cb103-12"><a href="#cb103-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">recordDateTimeFormat =</span> <span class="st">"ymd HMS"</span>,</span>
+<span id="cb103-13"><a href="#cb103-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Xcol =</span> <span class="st">"longitude"</span>,</span>
+<span id="cb103-14"><a href="#cb103-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ycol =</span> <span class="st">"latitude"</span></span>
+<span id="cb103-15"><a href="#cb103-15" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+-------------------------------------------------------
+[1] "Total number of stations:  13"
+
+-------------------------------------------------------
+[1] "Number of operational stations:  13"
+
+-------------------------------------------------------
+[1] "Total number of cameras:  26"
+
+-------------------------------------------------------
+[1] "Trap nights (number of active 24 hour cycles completed by independent cameras):  1165"
+
+-------------------------------------------------------
+[1] "Calendar days with cameras set up (operational or not):  2214"
+
+-------------------------------------------------------
+[1] "Calendar days with cameras set up and active:  1168"
+
+-------------------------------------------------------
+[1] "Calendar days with cameras set up but inactive:  1046"
+
+-------------------------------------------------------
+[1] "total trapping period:  2025-05-15 - 2025-11-21"</code></pre>
+</div>
+</div>
+<p>Remember that many R functions return <strong>lists</strong>.</p>
+<p>Let’s inspect it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(report)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "list"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb107"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(report)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "survey_dates"       "species_by_station" "events_by_species" 
+[4] "events_by_station"  "events_by_station2"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb109"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(report)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 5
+ $ survey_dates      :'data.frame': 13 obs. of  10 variables:
+  ..$ Station                 : chr [1:13] "Control 0" "Control 1" "Control 2" "Control 3" ...
+  ..$ setup                   : Date[1:13], format: "2025-05-15" "2025-06-03" ...
+  ..$ retrieval               : Date[1:13], format: "2025-11-14" "2025-11-14" ...
+  ..$ image_first             : Date[1:13], format: NA "2025-06-04" ...
+  ..$ image_last              : Date[1:13], format: NA "2025-07-24" ...
+  ..$ n_cameras               : int [1:13] 2 2 2 2 2 2 2 2 2 2 ...
+  ..$ n_calendar_days_total   : num [1:13] 184 165 171 163 165 184 165 171 163 184 ...
+  ..$ n_calendar_days_active  : num [1:13] 19 39 119 120 79 178 48 80 121 120 ...
+  ..$ n_calendar_days_inactive: num [1:13] 165 126 52 43 86 6 117 91 42 64 ...
+  ..$ n_trap_nights_active    : num [1:13] 18.5 38.5 119 120 79 ...
+ $ species_by_station:'data.frame': 12 obs. of  2 variables:
+  ..$ Station  : chr [1:12] "Control 1" "Control 2" "Control 3" "Control 4" ...
+  ..$ n_species: int [1:12] 7 8 11 11 13 9 11 5 9 4 ...
+ $ events_by_species :'data.frame': 18 obs. of  3 variables:
+  ..$ species   : chr [1:18] "Armadillo" "Black vulture" "Bobcat" "Coyote" ...
+  ..$ n_events  : chr [1:18] "383" "2" "28" "85" ...
+  ..$ n_stations: chr [1:18] "11" "1" "6" "9" ...
+ $ events_by_station :'data.frame': 107 obs. of  3 variables:
+  ..$ Station : chr [1:107] "Control 1" "Control 1" "Control 1" "Control 1" ...
+  ..$ Species : chr [1:107] "Armadillo" "Coyote" "Eastern Cottontail" "Hog" ...
+  ..$ n_events: int [1:107] 5 1 5 7 12 2 29 21 1 3 ...
+ $ events_by_station2:'data.frame': 216 obs. of  3 variables:
+  ..$ Station : Factor w/ 12 levels "Control 1","Control 2",..: 1 1 1 1 1 1 1 1 1 1 ...
+  ..$ Species : Factor w/ 18 levels "Armadillo","Black vulture",..: 1 2 3 4 5 6 7 8 9 10 ...
+  ..$ n_events: num [1:216] 5 0 0 1 0 0 5 0 0 0 ...</code></pre>
+</div>
+</div>
+<p>This connects directly to what we learned about lists earlier in the course.</p>
+</section><section id="what-is-inside-the-survey-report" class="level2"><h2 class="anchored" data-anchor-id="what-is-inside-the-survey-report">What is inside the survey report?</h2>
+<p>The report contains five main tables.</p>
+<section id="survey-dates-and-effort" class="level3"><h3 class="anchored" data-anchor-id="survey-dates-and-effort">Survey dates and effort</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb111"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a>report<span class="sc">$</span>survey_dates</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Station      setup  retrieval image_first image_last n_cameras
+1  Control 0 2025-05-15 2025-11-14        &lt;NA&gt;       &lt;NA&gt;         2
+2  Control 1 2025-06-03 2025-11-14  2025-06-04 2025-07-24         2
+3  Control 2 2025-06-04 2025-11-21  2025-07-09 2025-08-03         2
+4  Control 3 2025-06-05 2025-11-14  2025-06-05 2025-10-02         2
+5  Control 4 2025-06-03 2025-11-14  2025-06-03 2025-10-01         2
+6     Fish 0 2025-05-15 2025-11-14  2025-05-15 2025-09-11         2
+7     Fish 1 2025-06-03 2025-11-14  2025-06-03 2025-07-15         2
+8     Fish 2 2025-06-04 2025-11-21  2025-06-04 2025-09-30         2
+9     Fish 3 2025-06-05 2025-11-14  2025-06-06 2025-09-18         2
+10 Perfume 0 2025-05-15 2025-11-14  2025-05-15 2025-09-11         2
+11 Perfume 1 2025-06-03 2025-11-14  2025-06-17 2025-08-01         2
+12 Perfume 2 2025-06-04 2025-11-21  2025-06-04 2025-09-25         2
+13 Perfume 3 2025-06-05 2025-11-14  2025-06-06 2025-08-08         2
+   n_calendar_days_total n_calendar_days_active n_calendar_days_inactive
+1                    184                     19                      165
+2                    165                     39                      126
+3                    171                    119                       52
+4                    163                    120                       43
+5                    165                     79                       86
+6                    184                    178                        6
+7                    165                     48                      117
+8                    171                     80                       91
+9                    163                    121                       42
+10                   184                    120                       64
+11                   165                     64                      101
+12                   171                    115                       56
+13                   163                     66                       97
+   n_trap_nights_active
+1                  18.5
+2                  38.5
+3                 119.0
+4                 120.0
+5                  79.0
+6                 177.5
+7                  48.0
+8                  80.0
+9                 121.0
+10                119.5
+11                 63.5
+12                115.0
+13                 65.5</code></pre>
+</div>
+</div>
+<p>This summarizes the sampling period and active camera days for each station.</p>
+</section><section id="species-by-station" class="level3"><h3 class="anchored" data-anchor-id="species-by-station">Species by station</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a>report<span class="sc">$</span>species_by_station</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Station n_species
+1  Control 1         7
+2  Control 2         8
+3  Control 3        11
+4  Control 4        11
+5     Fish 0        13
+6     Fish 1         9
+7     Fish 2        11
+8     Fish 3         5
+9  Perfume 0         9
+10 Perfume 1         4
+11 Perfume 2        10
+12 Perfume 3         9</code></pre>
+</div>
+</div>
+</section><section id="events-by-species" class="level3"><h3 class="anchored" data-anchor-id="events-by-species">Events by species</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb115"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a>report<span class="sc">$</span>events_by_species</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 species n_events n_stations
+1              Armadillo      383         11
+2          Black vulture        2          1
+3                 Bobcat       28          6
+4                 Coyote       85          9
+5           Domestic cat        2          1
+6           Domestic dog        3          2
+7     Eastern Cottontail       66          7
+8  Eastern gray squirrel      200          8
+9        Flying squirrel        1          1
+10          Fox squirrel       47          6
+11                   Hog      246         10
+12               Raccoon      476         11
+13           River otter        2          1
+14         Striped Skunk       17          3
+15        Turkey vulture       16          4
+16      Virginia opossum      253         10
+17     White-tailed deer      763         12
+18           Wild turkey       35          4</code></pre>
+</div>
+</div>
+<p>This provides the number of independent events and the number of stations where each species was recorded.</p>
+</section><section id="events-by-station" class="level3"><h3 class="anchored" data-anchor-id="events-by-station">Events by station</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb117"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a>report<span class="sc">$</span>events_by_station</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Station               Species n_events
+1   Control 1             Armadillo        5
+2   Control 1                Coyote        1
+3   Control 1    Eastern Cottontail        5
+4   Control 1                   Hog        7
+5   Control 1               Raccoon       12
+6   Control 1      Virginia opossum        2
+7   Control 1     White-tailed deer       29
+8   Control 2             Armadillo       21
+9   Control 2          Domestic dog        1
+10  Control 2 Eastern gray squirrel        3
+11  Control 2                   Hog       35
+12  Control 2               Raccoon       22
+13  Control 2      Virginia opossum       17
+14  Control 2     White-tailed deer       10
+15  Control 2           Wild turkey        2
+16  Control 3             Armadillo       28
+17  Control 3                Bobcat        4
+18  Control 3                Coyote        4
+19  Control 3    Eastern Cottontail       24
+20  Control 3 Eastern gray squirrel        6
+21  Control 3          Fox squirrel        2
+22  Control 3                   Hog       12
+23  Control 3               Raccoon       16
+24  Control 3         Striped Skunk        3
+25  Control 3      Virginia opossum       10
+26  Control 3     White-tailed deer       84
+27  Control 4             Armadillo        9
+28  Control 4                Coyote       14
+29  Control 4    Eastern Cottontail        2
+30  Control 4          Fox squirrel        5
+31  Control 4                   Hog       23
+32  Control 4               Raccoon       10
+33  Control 4         Striped Skunk       12
+34  Control 4        Turkey vulture        1
+35  Control 4      Virginia opossum        6
+36  Control 4     White-tailed deer       55
+37  Control 4           Wild turkey       24
+38     Fish 0             Armadillo      124
+39     Fish 0         Black vulture        2
+40     Fish 0                Coyote       18
+41     Fish 0          Domestic cat        2
+42     Fish 0    Eastern Cottontail        1
+43     Fish 0 Eastern gray squirrel       34
+44     Fish 0          Fox squirrel       21
+45     Fish 0                   Hog       90
+46     Fish 0               Raccoon      184
+47     Fish 0           River otter        2
+48     Fish 0      Virginia opossum       72
+49     Fish 0     White-tailed deer      139
+50     Fish 0           Wild turkey        7
+51     Fish 1             Armadillo        7
+52     Fish 1                Bobcat        4
+53     Fish 1    Eastern Cottontail       11
+54     Fish 1 Eastern gray squirrel        2
+55     Fish 1                   Hog        7
+56     Fish 1               Raccoon       27
+57     Fish 1        Turkey vulture        5
+58     Fish 1      Virginia opossum       26
+59     Fish 1     White-tailed deer       18
+60     Fish 2             Armadillo      134
+61     Fish 2                Bobcat        8
+62     Fish 2                Coyote       14
+63     Fish 2    Eastern Cottontail       17
+64     Fish 2 Eastern gray squirrel       49
+65     Fish 2          Fox squirrel       11
+66     Fish 2                   Hog       44
+67     Fish 2               Raccoon       61
+68     Fish 2        Turkey vulture        6
+69     Fish 2      Virginia opossum       68
+70     Fish 2     White-tailed deer      113
+71     Fish 3             Armadillo        4
+72     Fish 3                Bobcat        2
+73     Fish 3                   Hog        6
+74     Fish 3        Turkey vulture        4
+75     Fish 3     White-tailed deer       16
+76  Perfume 0             Armadillo       18
+77  Perfume 0                Coyote        9
+78  Perfume 0 Eastern gray squirrel       24
+79  Perfume 0       Flying squirrel        1
+80  Perfume 0          Fox squirrel        6
+81  Perfume 0                   Hog       17
+82  Perfume 0               Raccoon       78
+83  Perfume 0      Virginia opossum       23
+84  Perfume 0     White-tailed deer      217
+85  Perfume 1                Coyote        4
+86  Perfume 1               Raccoon        3
+87  Perfume 1     White-tailed deer       19
+88  Perfume 1           Wild turkey        2
+89  Perfume 2             Armadillo       21
+90  Perfume 2                Bobcat        8
+91  Perfume 2                Coyote        4
+92  Perfume 2          Domestic dog        2
+93  Perfume 2    Eastern Cottontail        6
+94  Perfume 2 Eastern gray squirrel       80
+95  Perfume 2          Fox squirrel        2
+96  Perfume 2               Raccoon       57
+97  Perfume 2      Virginia opossum       27
+98  Perfume 2     White-tailed deer       37
+99  Perfume 3             Armadillo       12
+100 Perfume 3                Bobcat        2
+101 Perfume 3                Coyote       17
+102 Perfume 3 Eastern gray squirrel        2
+103 Perfume 3                   Hog        5
+104 Perfume 3               Raccoon        6
+105 Perfume 3         Striped Skunk        2
+106 Perfume 3      Virginia opossum        2
+107 Perfume 3     White-tailed deer       26</code></pre>
+</div>
+</div>
+</section><section id="species-station-table-including-zeros" class="level3"><h3 class="anchored" data-anchor-id="species-station-table-including-zeros">Species × station table including zeros</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb119"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb119-1"><a href="#cb119-1" aria-hidden="true" tabindex="-1"></a>report<span class="sc">$</span>events_by_station2</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Station               Species n_events
+1   Control 1             Armadillo        5
+2   Control 1         Black vulture        0
+3   Control 1                Bobcat        0
+4   Control 1                Coyote        1
+5   Control 1          Domestic cat        0
+6   Control 1          Domestic dog        0
+7   Control 1    Eastern Cottontail        5
+8   Control 1 Eastern gray squirrel        0
+9   Control 1       Flying squirrel        0
+10  Control 1          Fox squirrel        0
+11  Control 1                   Hog        7
+12  Control 1               Raccoon       12
+13  Control 1           River otter        0
+14  Control 1         Striped Skunk        0
+15  Control 1        Turkey vulture        0
+16  Control 1      Virginia opossum        2
+17  Control 1     White-tailed deer       29
+18  Control 1           Wild turkey        0
+19  Control 2             Armadillo       21
+20  Control 2         Black vulture        0
+21  Control 2                Bobcat        0
+22  Control 2                Coyote        0
+23  Control 2          Domestic cat        0
+24  Control 2          Domestic dog        1
+25  Control 2    Eastern Cottontail        0
+26  Control 2 Eastern gray squirrel        3
+27  Control 2       Flying squirrel        0
+28  Control 2          Fox squirrel        0
+29  Control 2                   Hog       35
+30  Control 2               Raccoon       22
+31  Control 2           River otter        0
+32  Control 2         Striped Skunk        0
+33  Control 2        Turkey vulture        0
+34  Control 2      Virginia opossum       17
+35  Control 2     White-tailed deer       10
+36  Control 2           Wild turkey        2
+37  Control 3             Armadillo       28
+38  Control 3         Black vulture        0
+39  Control 3                Bobcat        4
+40  Control 3                Coyote        4
+41  Control 3          Domestic cat        0
+42  Control 3          Domestic dog        0
+43  Control 3    Eastern Cottontail       24
+44  Control 3 Eastern gray squirrel        6
+45  Control 3       Flying squirrel        0
+46  Control 3          Fox squirrel        2
+47  Control 3                   Hog       12
+48  Control 3               Raccoon       16
+49  Control 3           River otter        0
+50  Control 3         Striped Skunk        3
+51  Control 3        Turkey vulture        0
+52  Control 3      Virginia opossum       10
+53  Control 3     White-tailed deer       84
+54  Control 3           Wild turkey        0
+55  Control 4             Armadillo        9
+56  Control 4         Black vulture        0
+57  Control 4                Bobcat        0
+58  Control 4                Coyote       14
+59  Control 4          Domestic cat        0
+60  Control 4          Domestic dog        0
+61  Control 4    Eastern Cottontail        2
+62  Control 4 Eastern gray squirrel        0
+63  Control 4       Flying squirrel        0
+64  Control 4          Fox squirrel        5
+65  Control 4                   Hog       23
+66  Control 4               Raccoon       10
+67  Control 4           River otter        0
+68  Control 4         Striped Skunk       12
+69  Control 4        Turkey vulture        1
+70  Control 4      Virginia opossum        6
+71  Control 4     White-tailed deer       55
+72  Control 4           Wild turkey       24
+73     Fish 0             Armadillo      124
+74     Fish 0         Black vulture        2
+75     Fish 0                Bobcat        0
+76     Fish 0                Coyote       18
+77     Fish 0          Domestic cat        2
+78     Fish 0          Domestic dog        0
+79     Fish 0    Eastern Cottontail        1
+80     Fish 0 Eastern gray squirrel       34
+81     Fish 0       Flying squirrel        0
+82     Fish 0          Fox squirrel       21
+83     Fish 0                   Hog       90
+84     Fish 0               Raccoon      184
+85     Fish 0           River otter        2
+86     Fish 0         Striped Skunk        0
+87     Fish 0        Turkey vulture        0
+88     Fish 0      Virginia opossum       72
+89     Fish 0     White-tailed deer      139
+90     Fish 0           Wild turkey        7
+91     Fish 1             Armadillo        7
+92     Fish 1         Black vulture        0
+93     Fish 1                Bobcat        4
+94     Fish 1                Coyote        0
+95     Fish 1          Domestic cat        0
+96     Fish 1          Domestic dog        0
+97     Fish 1    Eastern Cottontail       11
+98     Fish 1 Eastern gray squirrel        2
+99     Fish 1       Flying squirrel        0
+100    Fish 1          Fox squirrel        0
+101    Fish 1                   Hog        7
+102    Fish 1               Raccoon       27
+103    Fish 1           River otter        0
+104    Fish 1         Striped Skunk        0
+105    Fish 1        Turkey vulture        5
+106    Fish 1      Virginia opossum       26
+107    Fish 1     White-tailed deer       18
+108    Fish 1           Wild turkey        0
+109    Fish 2             Armadillo      134
+110    Fish 2         Black vulture        0
+111    Fish 2                Bobcat        8
+112    Fish 2                Coyote       14
+113    Fish 2          Domestic cat        0
+114    Fish 2          Domestic dog        0
+115    Fish 2    Eastern Cottontail       17
+116    Fish 2 Eastern gray squirrel       49
+117    Fish 2       Flying squirrel        0
+118    Fish 2          Fox squirrel       11
+119    Fish 2                   Hog       44
+120    Fish 2               Raccoon       61
+121    Fish 2           River otter        0
+122    Fish 2         Striped Skunk        0
+123    Fish 2        Turkey vulture        6
+124    Fish 2      Virginia opossum       68
+125    Fish 2     White-tailed deer      113
+126    Fish 2           Wild turkey        0
+127    Fish 3             Armadillo        4
+128    Fish 3         Black vulture        0
+129    Fish 3                Bobcat        2
+130    Fish 3                Coyote        0
+131    Fish 3          Domestic cat        0
+132    Fish 3          Domestic dog        0
+133    Fish 3    Eastern Cottontail        0
+134    Fish 3 Eastern gray squirrel        0
+135    Fish 3       Flying squirrel        0
+136    Fish 3          Fox squirrel        0
+137    Fish 3                   Hog        6
+138    Fish 3               Raccoon        0
+139    Fish 3           River otter        0
+140    Fish 3         Striped Skunk        0
+141    Fish 3        Turkey vulture        4
+142    Fish 3      Virginia opossum        0
+143    Fish 3     White-tailed deer       16
+144    Fish 3           Wild turkey        0
+145 Perfume 0             Armadillo       18
+146 Perfume 0         Black vulture        0
+147 Perfume 0                Bobcat        0
+148 Perfume 0                Coyote        9
+149 Perfume 0          Domestic cat        0
+150 Perfume 0          Domestic dog        0
+151 Perfume 0    Eastern Cottontail        0
+152 Perfume 0 Eastern gray squirrel       24
+153 Perfume 0       Flying squirrel        1
+154 Perfume 0          Fox squirrel        6
+155 Perfume 0                   Hog       17
+156 Perfume 0               Raccoon       78
+157 Perfume 0           River otter        0
+158 Perfume 0         Striped Skunk        0
+159 Perfume 0        Turkey vulture        0
+160 Perfume 0      Virginia opossum       23
+161 Perfume 0     White-tailed deer      217
+162 Perfume 0           Wild turkey        0
+163 Perfume 1             Armadillo        0
+164 Perfume 1         Black vulture        0
+165 Perfume 1                Bobcat        0
+166 Perfume 1                Coyote        4
+167 Perfume 1          Domestic cat        0
+168 Perfume 1          Domestic dog        0
+169 Perfume 1    Eastern Cottontail        0
+170 Perfume 1 Eastern gray squirrel        0
+171 Perfume 1       Flying squirrel        0
+172 Perfume 1          Fox squirrel        0
+173 Perfume 1                   Hog        0
+174 Perfume 1               Raccoon        3
+175 Perfume 1           River otter        0
+176 Perfume 1         Striped Skunk        0
+177 Perfume 1        Turkey vulture        0
+178 Perfume 1      Virginia opossum        0
+179 Perfume 1     White-tailed deer       19
+180 Perfume 1           Wild turkey        2
+181 Perfume 2             Armadillo       21
+182 Perfume 2         Black vulture        0
+183 Perfume 2                Bobcat        8
+184 Perfume 2                Coyote        4
+185 Perfume 2          Domestic cat        0
+186 Perfume 2          Domestic dog        2
+187 Perfume 2    Eastern Cottontail        6
+188 Perfume 2 Eastern gray squirrel       80
+189 Perfume 2       Flying squirrel        0
+190 Perfume 2          Fox squirrel        2
+191 Perfume 2                   Hog        0
+192 Perfume 2               Raccoon       57
+193 Perfume 2           River otter        0
+194 Perfume 2         Striped Skunk        0
+195 Perfume 2        Turkey vulture        0
+196 Perfume 2      Virginia opossum       27
+197 Perfume 2     White-tailed deer       37
+198 Perfume 2           Wild turkey        0
+199 Perfume 3             Armadillo       12
+200 Perfume 3         Black vulture        0
+201 Perfume 3                Bobcat        2
+202 Perfume 3                Coyote       17
+203 Perfume 3          Domestic cat        0
+204 Perfume 3          Domestic dog        0
+205 Perfume 3    Eastern Cottontail        0
+206 Perfume 3 Eastern gray squirrel        2
+207 Perfume 3       Flying squirrel        0
+208 Perfume 3          Fox squirrel        0
+209 Perfume 3                   Hog        5
+210 Perfume 3               Raccoon        6
+211 Perfume 3           River otter        0
+212 Perfume 3         Striped Skunk        2
+213 Perfume 3        Turkey vulture        0
+214 Perfume 3      Virginia opossum        2
+215 Perfume 3     White-tailed deer       26
+216 Perfume 3           Wild turkey        0</code></pre>
+</div>
+</div>
+<p>This last table is particularly useful because it also contains combinations where a species was not detected.</p>
+</section></section><section id="save-useful-outputs" class="level2"><h2 class="anchored" data-anchor-id="save-useful-outputs">Save useful outputs</h2>
+<p>For example:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb121"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb121-1"><a href="#cb121-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(</span>
+<span id="cb121-2"><a href="#cb121-2" aria-hidden="true" tabindex="-1"></a>  report<span class="sc">$</span>survey_dates,</span>
+<span id="cb121-3"><a href="#cb121-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"outputs/CR_2025_survey_dates.csv"</span></span>
+<span id="cb121-4"><a href="#cb121-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb121-5"><a href="#cb121-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb121-6"><a href="#cb121-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(</span>
+<span id="cb121-7"><a href="#cb121-7" aria-hidden="true" tabindex="-1"></a>  report<span class="sc">$</span>events_by_species,</span>
+<span id="cb121-8"><a href="#cb121-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"outputs/CR_2025_events_by_species.csv"</span></span>
+<span id="cb121-9"><a href="#cb121-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb121-10"><a href="#cb121-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb121-11"><a href="#cb121-11" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(</span>
+<span id="cb121-12"><a href="#cb121-12" aria-hidden="true" tabindex="-1"></a>  report<span class="sc">$</span>events_by_station2,</span>
+<span id="cb121-13"><a href="#cb121-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"outputs/CR_2025_events_by_station.csv"</span></span>
+<span id="cb121-14"><a href="#cb121-14" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>At this point we have gone from:</p>
+<pre class="text"><code>raw camera records</code></pre>
+<p>to:</p>
+<pre class="text"><code>independent detection events
++
+sampling effort
++
+species summaries
++
+station summaries
++
+maps</code></pre>
+</section><section id="why-sampling-effort-matters" class="level2"><h2 class="anchored" data-anchor-id="why-sampling-effort-matters">Why sampling effort matters</h2>
+<p>Imagine:</p>
+<pre class="text"><code>Station A = 100 detections
+
+Station B = 50 detections</code></pre>
+<p>It may be tempting to conclude that animals use Station A more often.</p>
+<p>But what if:</p>
+<pre class="text"><code>Station A operated for 100 days
+
+Station B operated for 20 days</code></pre>
+<p>Raw counts alone do not account for this difference.</p>
+<p>This is why camera operation and sampling effort are essential parts of camera-trap analysis.</p>
+<p>Your ecological question determines how effort should eventually be incorporated into the analysis.</p>
+</section><section id="a-complete-camera-trap-workflow" class="level2"><h2 class="anchored" data-anchor-id="a-complete-camera-trap-workflow">A complete camera-trap workflow</h2>
+<p>Our workflow now looks like this:</p>
+<pre class="text"><code>recordTable.csv
+      +
+CTtable.csv
+        ↓
+inspect
+        ↓
+correct known problems
+        ↓
+filter independent records
+        ↓
+cameraOperation()
+        ↓
+exploratory figures and maps
+        ↓
+surveyReport()
+        ↓
+analysis-ready summaries</code></pre>
+<p>This is only one possible workflow.</p>
+<p>Different projects may require different decisions depending on:</p>
+<ul>
+<li>sampling design,</li>
+<li>number of cameras per station,</li>
+<li>species,</li>
+<li>independence criteria,</li>
+<li>camera failures,</li>
+<li>and ecological questions.</li>
+</ul></section><section id="the-surveydashboard" class="level2"><h2 class="anchored" data-anchor-id="the-surveydashboard">The surveyDashboard</h2>
+<p>So far, we have done everything through code.</p>
+<p>But the current version of <code>camtrapR</code> also includes an interactive graphical interface called:</p>
+<pre class="text"><code>surveyDashboard</code></pre>
+<p>To open it, run:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb128"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb128-1"><a href="#cb128-1" aria-hidden="true" tabindex="-1"></a><span class="fu">surveyDashboard</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The dashboard will open in your web browser.</p>
+<p>Once it is running, most of the workflow can be performed through the graphical interface without writing additional R code.</p>
+</section><section id="import-data-into-the-dashboard" class="level2"><h2 class="anchored" data-anchor-id="import-data-into-the-dashboard">Import data into the dashboard</h2>
+<p>From the dashboard, select:</p>
+<pre class="text"><code>Import Data</code></pre>
+<p>and upload your:</p>
+<pre class="text"><code>CTtable.csv
+recordTable.csv</code></pre>
+<p>The interface allows you to specify which columns contain:</p>
+<pre class="text"><code>station
+camera
+coordinates
+setup date
+retrieval date
+species
+date and time</code></pre>
+<p>It can also apply temporal independence filters directly to the record table.</p>
+</section><section id="what-can-the-dashboard-do" class="level2"><h2 class="anchored" data-anchor-id="what-can-the-dashboard-do">What can the dashboard do?</h2>
+<p>Depending on the data available, the dashboard can be used to explore:</p>
+<pre class="text"><code>camera operation
+
+survey summaries
+
+interactive maps
+
+species detection maps
+
+activity patterns
+
+temporal filters
+
+species accumulation
+
+covariates
+
+single-species occupancy models
+
+community occupancy models
+
+spatial predictions</code></pre>
+<p>The dashboard does not mean that understanding R is unnecessary.</p>
+<p>The opposite is true.</p>
+<p>Because we now understand:</p>
+<pre class="text"><code>record tables
+camera operation
+independent detections
+sampling effort
+data structures</code></pre>
+<p>we have a much better idea of what the dashboard is doing behind the interface.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A graphical interface makes an analysis easier to run.</p>
+<p>It does not remove the need to understand:</p>
+<ul>
+<li>your data,</li>
+<li>your sampling design,</li>
+<li>the assumptions of the analysis,</li>
+<li>or what the output means.</li>
+</ul>
+</div>
+</div>
+</section><section id="code-or-dashboard" class="level2"><h2 class="anchored" data-anchor-id="code-or-dashboard">Code or dashboard?</h2>
+<p>Both approaches can be useful.</p>
+<section id="code" class="level3"><h3 class="anchored" data-anchor-id="code">Code</h3>
+<p>Advantages:</p>
+<ul>
+<li>fully reproducible,</li>
+<li>highly customizable,</li>
+<li>easy to automate,</li>
+<li>easier to document exact decisions.</li>
+</ul></section><section id="dashboard" class="level3"><h3 class="anchored" data-anchor-id="dashboard">Dashboard</h3>
+<p>Advantages:</p>
+<ul>
+<li>easier to explore interactively,</li>
+<li>useful for beginners,</li>
+<li>fast for checking data and patterns,</li>
+<li>provides access to several <code>camtrapR</code> tools without writing every function manually.</li>
+</ul>
+<p>A good workflow may use both.</p>
+
+
+</section></section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();

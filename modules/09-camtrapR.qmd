@@ -1,0 +1,1233 @@
+---
+title: "Module 9: Working with Camera-Trap Data using camtrapR"
+toc: true
+---
+
+## Introduction
+
+We have reached the final module of the course.
+
+Until now, we have learned how to:
+
+- organize an R project,
+- create and inspect objects,
+- work with data structures,
+- import data,
+- visualize data,
+- troubleshoot code,
+- manipulate datasets,
+- and conduct exploratory analyses.
+
+Now we will put those skills together using a **real camera-trap survey**.
+
+
+## What is camtrapR?
+
+`camtrapR` is an R package designed specifically for the management and analysis of camera-trap data.
+
+It includes tools for:
+
+- organizing images and metadata,
+- creating record tables,
+- defining independent detection events,
+- calculating camera operation and sampling effort,
+- creating detection histories,
+- mapping detections,
+- exploring activity patterns,
+- generating survey summaries,
+- and preparing data for occupancy analyses.
+
+In this module, we already have a record table created from Timelapse.
+
+This means that we can begin directly with the tabular data.
+
+::: {.callout-note}
+Because we are starting from an existing record table rather than directly from images, we do not need to work with EXIF metadata or ExifTool in this exercise.
+:::
+
+## Let's get started
+
+Open your `intro-r-course` project and create a new script.
+
+Save it inside:
+
+```text
+scripts/
+```
+
+as:
+
+```text
+module-09.R
+```
+
+Load the packages:
+
+```{r}
+
+library(tidyverse)
+library(lubridate)
+library(camtrapR)
+```
+
+## Two different tables
+
+ith camtrapR we commonly require at least two types tables.
+
+### Record table
+
+The record table contains information about detections.
+
+Each row represents a camera-trap record.
+
+Examples of columns include:
+
+```text
+Station
+Camera
+DateTime
+Species
+N_individuals
+Sex
+Age
+```
+
+```{r}
+recordTable <- read.csv(
+  "https://raw.githubusercontent.com/gpandradep/SFA-camera-traps/master/data/surveys/CR_2025/camtrapR/recordTable.csv"
+)
+
+head(recordTable)
+```
+
+
+
+```{r}
+dim(recordTable)
+names(recordTable)
+glimpse(recordTable)
+```
+
+### Camera-trap table
+
+The camera-trap table describes the sampling design.
+
+It contains information such as:
+
+```text
+Station
+Camera
+longitude
+latitude
+SetupDate
+RetrievalDate
+Problem1_from
+Problem1_to
+```
+
+```{r}
+CTtable <- read.csv(
+  "https://raw.githubusercontent.com/gpandradep/SFA-camera-traps/master/data/surveys/CR_2025/camtrapR/CTtable.csv"
+)
+
+head(CTtable)
+```
+
+
+```{r}
+dim(CTtable)
+names(CTtable)
+glimpse(CTtable)
+```
+
+
+
+This distinction is very important.
+
+```text
+recordTable
+      ↓
+What did we detect?
+
+CTtable
+      ↓
+When and where were we sampling?
+```
+
+::: {.callout-important}
+Do not begin running camera-trap functions immediately after importing your data.
+
+First make sure that:
+
+- station names match,
+- camera names match,
+- dates make sense,
+- species names are consistent,
+- and the sampling period is correctly represented.
+:::
+
+## Inspect the species names
+
+Let's begin with a simple count:
+
+```{r}
+
+
+recordTable |>
+  count(
+    Species,
+    sort = TRUE
+  )
+```
+
+You may notice categories that are not useful for our current wildlife analysis.
+
+For example:
+
+```text
+Human
+Bug
+Bird
+Rodent
+```
+
+These categories may still be useful for other purposes, but for this exercise we will focus on records identified to a wildlife species.
+
+You may also notice:
+
+```text
+Racoon
+```
+
+instead of:
+
+```text
+Raccoon
+```
+
+This is a simple spelling inconsistency, but if we do not correct it R will treat them as different species.
+
+## Inspect other categorical variables
+
+We can check:
+
+```{r}
+
+
+recordTable |>
+  count(
+    Sex,
+    sort = TRUE
+  )
+```
+
+and:
+
+```{r}
+
+
+recordTable |>
+  count(
+    Age,
+    sort = TRUE
+  )
+```
+
+Again, we may find values that need attention.
+
+For example:
+
+```text
+Famale
+```
+
+should probably be:
+
+```text
+Female
+```
+
+This is why exploratory analysis should happen before formal analysis.
+
+## Date and time corrections
+
+Our record table contains:
+
+```text
+DateTime
+DateTime_original
+date_shift
+```
+
+This tells us something important.
+
+Some camera clocks required corrections during data processing.
+
+We can inspect those records:
+
+```{r}
+
+
+recordTable |>
+  filter(
+    !is.na(date_shift)
+  ) |>
+  select(
+    Camera,
+    DateTime_original,
+    DateTime,
+    date_shift
+  ) |>
+  distinct() |> 
+  head() # Remove to show all rows
+```
+
+The corrected:
+
+```text
+DateTime
+```
+
+will be the date and time we use in our analysis.
+
+The original value is still preserved for reference.
+
+::: {.callout-tip}
+Whenever possible, do not overwrite information without keeping a record of what was changed.
+
+Keeping both the original and corrected values makes your workflow easier to audit later.
+:::
+
+## Check station and camera names
+
+The record table and camera table need to refer to the same sampling units.
+
+A useful way to check this is with `anti_join()`.
+
+```{r}
+
+
+recordTable |>
+  distinct(
+    Station,
+    Camera
+  ) |>
+  anti_join(
+    CTtable |>
+      distinct(
+        Station,
+        Camera
+      ),
+    by = c(
+      "Station",
+      "Camera"
+    )
+  )
+```
+
+Any rows returned here deserve investigation.
+
+For this dataset, one camera name needs to be standardized:
+
+```text
+Control 2 A.2
+```
+
+to:
+
+```text
+Control 2 A
+```
+
+This is not a general rule.
+
+It is a correction specific to this dataset.
+
+::: {.callout-important}
+Never automatically change a camera or station name just because it looks unusual.
+
+First confirm what the name should be using field notes, metadata, or the original data.
+:::
+
+## Clean the record table
+
+Now we can create a cleaned version of the record table.
+
+We will:
+
+- remove canopy cameras because we are focusing on the ground-camera survey,
+- remove broad non-target categories,
+- correct known spelling inconsistencies,
+- standardize one camera name,
+- and keep only records within the deployment period.
+
+First, create a cleaned camera table removing canopy cameras:
+
+```{r}
+
+
+CTtable_clean <- CTtable |>
+  filter(
+    # Detect the word "Canopy" on the Station Column and delete it
+    !str_detect(
+      Station,
+      "Canopy"
+    )
+  )
+```
+
+Now create a table containing the deployment dates:
+
+```{r}
+
+
+deployment_dates <- CTtable_clean |>
+  transmute(
+    Station,
+    Camera,
+    SetupDate = mdy(SetupDate),
+    RetrievalDate = mdy(RetrievalDate)
+  )
+```
+
+Then clean the records:
+
+```{r}
+
+
+records_clean <- recordTable |>
+  # Remove Canopy cameras from the recordtable
+  filter(
+    !str_detect(
+      Station,
+      "Canopy"
+    )
+  ) |>
+  # Remove some winde species categories
+  filter(
+    !Species %in% c(
+      "Bug",
+      "Human",
+      "Bird",
+      "Rodent"
+    )
+  ) |>
+  # Fix the spelling 
+  mutate(
+    Species = case_when(
+      Species == "Racoon" ~ "Raccoon",
+      TRUE ~ Species
+    ),
+    Sex = case_when(
+      Sex == "Famale" ~ "Female",
+      TRUE ~ Sex
+    ),
+    Camera = case_when(
+      Camera == "Control 2 A.2" ~ "Control 2 A",
+      TRUE ~ Camera
+    ),
+    Date = as.Date(DateTime)
+  ) |>
+  # Joint record table with deplyment dates table
+  left_join(
+    deployment_dates,
+    by = c(
+      "Station",
+      "Camera"
+    )
+  ) |>
+  # Filter records outside sampling period
+  filter(
+    Date >= SetupDate,
+    Date <= RetrievalDate
+  ) |>
+  
+  # remove records from an specific camera
+  filter(
+    !(
+      Camera == "Fish 3 A" &
+      Date < ymd("2025-06-06")
+    )
+  ) |>
+  select(
+    -SetupDate,
+    -RetrievalDate
+  )
+```
+
+Compare the number of records:
+
+```{r}
+
+
+nrow(recordTable)
+
+nrow(records_clean)
+```
+
+Cleaning a dataset often means making decisions.
+
+Those decisions should be documented in your script.
+
+## What is an independent detection?
+
+A camera may take several photos or videos of the same animal during a single visit.
+
+For example:
+
+```text
+08:00  raccoon
+08:02  raccoon
+08:04  raccoon
+08:07  raccoon
+```
+
+Counting these as four independent detections would probably exaggerate the amount of animal activity.
+
+For this exercise, we will consider records of the same species at the same station to be independent when they are separated by at least:
+
+```text
+30 minutes
+```
+
+This threshold is a **sampling decision**, not a universal biological rule.
+
+Different projects may use different definitions.
+
+## Filtering independent records
+
+Because we already have a record table, we can use:
+
+```text
+filterRecordTable()
+```
+
+We will use:
+
+```{r}
+
+
+independent_records <- filterRecordTable(
+  recordTable = as.data.frame(records_clean), # record table
+  minDeltaTime = 30, # independence time
+  deltaTimeComparedTo = "lastRecord", # compare to a last record
+  speciesCol = "Species", # species column
+  stationCol = "Station", # Station column
+  recordDateTimeCol = "DateTime", # Date and time column
+  recordDateTimeFormat = "ymd HMS", # Date and time format
+  removeDuplicateRecords = TRUE, # Remove non-independent record
+  timeZone = "America/Chicago" # Time zone
+)
+```
+
+Notice that we did **not** specify `cameraCol`.
+
+Our ground stations use paired cameras, and here we want detections from the two cameras at the same station to represent the same sampling unit.
+
+We can compare:
+
+```{r}
+
+
+nrow(records_clean)
+
+nrow(independent_records)
+```
+
+### `lastRecord` versus `lastIndependentRecord`
+
+`camtrapR` provides two ways to calculate the time threshold.
+
+```text
+lastRecord
+```
+
+compares a detection with the immediately previous detection.
+
+```text
+lastIndependentRecord
+```
+
+compares it with the previous record that was already considered independent.
+
+These definitions can produce different numbers of events.
+
+For this exercise we are using:
+
+```text
+lastRecord
+```
+
+with a 30-minute threshold.
+
+::: {.callout-important}
+Whenever you report independent camera-trap events, document:
+
+- the temporal threshold,
+- the unit of analysis,
+- and how independence was defined.
+:::
+
+## Save the independent records
+
+We can save our processed dataset:
+
+```{r}
+#| eval: false
+write_csv(
+  independent_records,
+  "outputs/CR_2025_independent_records.csv"
+)
+```
+
+Now we have a dataset that can be reused for exploratory summaries and several `camtrapR` functions.
+
+## Camera operation
+
+Detections are only one part of a camera-trap survey.
+
+We also need to know:
+
+> When were the cameras actually operating?
+
+Our `CTtable` contains:
+
+```text
+SetupDate
+RetrievalDate
+Problem1_from
+Problem1_to
+```
+
+This allows us to account for periods when cameras were not operational.
+
+The current survey uses paired cameras at many stations.
+
+For this exercise, the two cameras at a station are considered part of the same sampling unit.
+
+If at least one camera in the pair was working, we will consider the station operational.
+
+## Create the camera operation matrix
+
+We can use:
+
+```text
+cameraOperation()
+```
+
+```{r}
+
+
+camop <- cameraOperation(
+  CTtable = CTtable_clean,
+  stationCol = "Station", 
+  cameraCol = "Camera",
+  setupCol = "SetupDate",
+  retrievalCol = "RetrievalDate",
+  hasProblems = TRUE,
+  byCamera = FALSE,
+  allCamsOn = FALSE,
+  camerasIndependent = FALSE,
+  dateFormat = "mdy"
+)
+```
+
+The result is a matrix.
+
+```{r}
+
+
+class(camop)
+
+dim(camop)
+
+camop
+```
+
+Rows represent camera stations.
+
+Columns represent days.
+
+The values describe camera operation.
+
+## Summarize camera operation
+
+`camtrapR` provides a summary method:
+
+```{r}
+
+
+summary(camop)
+```
+
+This provides information about:
+
+- the survey period,
+- camera stations,
+- active sampling days,
+- and camera operation.
+
+## Visualize camera operation
+
+We can also plot the operation matrix directly:
+
+```{r}
+
+
+plot(camop)
+```
+
+This type of figure is extremely useful.
+
+It can reveal:
+
+- cameras that stopped early,
+- long malfunction periods,
+- unexpected setup dates,
+- incorrect years,
+- or other inconsistencies.
+
+::: {.callout-tip}
+Camera-operation plots are not only figures for a report.
+
+They are also a **data-quality check**.
+:::
+
+## Save the camera operation matrix
+
+```{r}
+#| eval: false
+
+write.csv(
+  camop,
+  "outputs/CR_2025_camera_operation.csv"
+)
+```
+
+## Explore the independent events
+
+Now let's return to the independent detections.
+
+How many events do we have for each species?
+
+```{r}
+
+
+species_events <- independent_records |>
+  count(
+    Species,
+    sort = TRUE
+  )
+
+species_events
+```
+
+We can visualize them:
+
+```{r}
+
+
+species_events |>
+  ggplot(
+    aes(
+      x = reorder(
+        Species,
+        n
+      ),
+      y = n
+    )
+  ) +
+  geom_col(
+    fill = "steelblue"
+  ) +
+  coord_flip() +
+  labs(
+    x = "Species",
+    y = "Independent detection events",
+    title = "Independent camera-trap detections"
+  ) +
+  theme_bw()
+```
+
+Remember:
+
+```text
+more independent detections
+```
+
+does not necessarily mean:
+
+```text
+greater abundance
+```
+
+Detection rates can also be influenced by animal activity, detectability, camera placement, bait, habitat, and sampling effort.
+
+## Prepare the camera locations
+
+For maps, we only need one coordinate per station.
+
+```{r}
+
+
+CT_map <- CTtable_clean |>
+  distinct(
+    Station,
+    longitude,
+    latitude
+  ) |>
+  drop_na(
+    longitude,
+    latitude
+  )
+
+CT_map
+```
+
+Notice that some stations may have missing coordinates.
+
+Those stations can still contribute to other analyses, but they cannot be displayed on a spatial map until their coordinates are available.
+
+## Map observed species richness
+
+`camtrapR` includes:
+
+```text
+detectionMaps()
+```
+
+We can first create a map of observed species richness.
+
+```{r}
+
+
+map_records <- independent_records |>
+  filter(
+    Station %in% CT_map$Station
+  )
+```
+
+Then:
+
+```{r}
+
+
+detectionMaps(
+  CTtable = CT_map,
+  recordTable = map_records,
+  Xcol = "longitude",
+  Ycol = "latitude",
+  stationCol = "Station",
+  speciesCol = "Species",
+  printLabels = TRUE,
+  richnessPlot = TRUE,
+  speciesPlots = FALSE,
+  addLegend = TRUE
+)
+```
+
+Each point represents a camera station.
+
+The map summarizes the number of species detected at each station.
+
+::: {.callout-important}
+This is **observed richness**.
+
+It does not account for imperfect detection or differences in sampling effort.
+:::
+
+## Map one species
+
+We can also explore the spatial distribution of one species.
+
+For example:
+
+```{r}
+
+
+detectionMaps(
+  CTtable = CT_map,
+  recordTable = map_records,
+  Xcol = "longitude",
+  Ycol = "latitude",
+  stationCol = "Station",
+  speciesCol = "Species",
+  speciesToShow = "White-tailed deer",
+  printLabels = TRUE,
+  richnessPlot = FALSE,
+  speciesPlots = TRUE,
+  addLegend = TRUE
+)
+```
+
+This gives us a quick exploratory view of where a species was detected.
+
+Again, this is a map of **detections**, not a map of abundance or habitat preference.
+
+## Optional: explore activity patterns
+
+`camtrapR` can also use the timestamps in the record table to explore diel activity.
+
+For example:
+
+```{r}
+
+
+activityDensity(
+  recordTable = independent_records,
+  species = "White-tailed deer",
+  speciesCol = "Species",
+  recordDateTimeCol = "DateTime",
+  recordDateTimeFormat = "ymd HMS",
+  add.rug = TRUE
+)
+```
+
+This produces a kernel-density estimate of activity through the 24-hour cycle.
+
+::: {.callout-note}
+Activity analyses require enough independent records to estimate a meaningful pattern.
+
+A smooth curve does not automatically mean that the estimate is reliable when sample size is very small.
+:::
+
+## Create a survey report
+
+One of the most useful functions in `camtrapR` is:
+
+```text
+surveyReport()
+```
+
+It combines information from:
+
+```text
+recordTable
++
+CTtable
++
+camera operation
+```
+
+and creates several useful summaries.
+
+```{r}
+
+
+report <- surveyReport(
+  recordTable = independent_records,
+  CTtable = CTtable_clean,
+  camOp = camop,
+  speciesCol = "Species",
+  stationCol = "Station",
+  cameraCol = "Camera",
+  setupCol = "SetupDate",
+  retrievalCol = "RetrievalDate",
+  CTDateFormat = "mdy",
+  recordDateTimeCol = "DateTime",
+  recordDateTimeFormat = "ymd HMS",
+  Xcol = "longitude",
+  Ycol = "latitude"
+)
+```
+
+Remember that many R functions return **lists**.
+
+Let's inspect it:
+
+```{r}
+
+
+class(report)
+
+names(report)
+
+str(report)
+```
+
+This connects directly to what we learned about lists earlier in the course.
+
+## What is inside the survey report?
+
+The report contains five main tables.
+
+### Survey dates and effort
+
+```{r}
+
+
+report$survey_dates
+```
+
+This summarizes the sampling period and active camera days for each station.
+
+### Species by station
+
+```{r}
+
+
+report$species_by_station
+```
+
+### Events by species
+
+```{r}
+
+
+report$events_by_species
+```
+
+This provides the number of independent events and the number of stations where each species was recorded.
+
+### Events by station
+
+```{r}
+
+
+report$events_by_station
+```
+
+### Species × station table including zeros
+
+```{r}
+
+
+report$events_by_station2
+```
+
+This last table is particularly useful because it also contains combinations where a species was not detected.
+
+## Save useful outputs
+
+For example:
+
+```{r}
+#| eval: false
+
+write_csv(
+  report$survey_dates,
+  "outputs/CR_2025_survey_dates.csv"
+)
+
+write_csv(
+  report$events_by_species,
+  "outputs/CR_2025_events_by_species.csv"
+)
+
+write_csv(
+  report$events_by_station2,
+  "outputs/CR_2025_events_by_station.csv"
+)
+```
+
+At this point we have gone from:
+
+```text
+raw camera records
+```
+
+to:
+
+```text
+independent detection events
++
+sampling effort
++
+species summaries
++
+station summaries
++
+maps
+```
+
+## Why sampling effort matters
+
+Imagine:
+
+```text
+Station A = 100 detections
+
+Station B = 50 detections
+```
+
+It may be tempting to conclude that animals use Station A more often.
+
+But what if:
+
+```text
+Station A operated for 100 days
+
+Station B operated for 20 days
+```
+
+Raw counts alone do not account for this difference.
+
+This is why camera operation and sampling effort are essential parts of camera-trap analysis.
+
+Your ecological question determines how effort should eventually be incorporated into the analysis.
+
+## A complete camera-trap workflow
+
+Our workflow now looks like this:
+
+```text
+recordTable.csv
+      +
+CTtable.csv
+        ↓
+inspect
+        ↓
+correct known problems
+        ↓
+filter independent records
+        ↓
+cameraOperation()
+        ↓
+exploratory figures and maps
+        ↓
+surveyReport()
+        ↓
+analysis-ready summaries
+```
+
+This is only one possible workflow.
+
+Different projects may require different decisions depending on:
+
+- sampling design,
+- number of cameras per station,
+- species,
+- independence criteria,
+- camera failures,
+- and ecological questions.
+
+## The surveyDashboard
+
+So far, we have done everything through code.
+
+But the current version of `camtrapR` also includes an interactive graphical interface called:
+
+```text
+surveyDashboard
+```
+
+To open it, run:
+
+```{r}
+#| eval: false
+
+surveyDashboard()
+```
+
+The dashboard will open in your web browser.
+
+Once it is running, most of the workflow can be performed through the graphical interface without writing additional R code.
+
+## Import data into the dashboard
+
+From the dashboard, select:
+
+```text
+Import Data
+```
+
+and upload your:
+
+```text
+CTtable.csv
+recordTable.csv
+```
+
+The interface allows you to specify which columns contain:
+
+```text
+station
+camera
+coordinates
+setup date
+retrieval date
+species
+date and time
+```
+
+It can also apply temporal independence filters directly to the record table.
+
+## What can the dashboard do?
+
+Depending on the data available, the dashboard can be used to explore:
+
+```text
+camera operation
+
+survey summaries
+
+interactive maps
+
+species detection maps
+
+activity patterns
+
+temporal filters
+
+species accumulation
+
+covariates
+
+single-species occupancy models
+
+community occupancy models
+
+spatial predictions
+```
+
+The dashboard does not mean that understanding R is unnecessary.
+
+The opposite is true.
+
+Because we now understand:
+
+```text
+record tables
+camera operation
+independent detections
+sampling effort
+data structures
+```
+
+we have a much better idea of what the dashboard is doing behind the interface.
+
+::: {.callout-important}
+A graphical interface makes an analysis easier to run.
+
+It does not remove the need to understand:
+
+- your data,
+- your sampling design,
+- the assumptions of the analysis,
+- or what the output means.
+:::
+
+## Code or dashboard?
+
+Both approaches can be useful.
+
+### Code
+
+Advantages:
+
+- fully reproducible,
+- highly customizable,
+- easy to automate,
+- easier to document exact decisions.
+
+### Dashboard
+
+Advantages:
+
+- easier to explore interactively,
+- useful for beginners,
+- fast for checking data and patterns,
+- provides access to several `camtrapR` tools without writing every function manually.
+
+A good workflow may use both.
+
